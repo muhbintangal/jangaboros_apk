@@ -1,6 +1,6 @@
 # JanganBoros
 
-Tugas akhir mata kuliah Pemrograman Berbasis Platform, Informatika UNSIKA, 2026.
+Tugas akhir mata kuliah Pemrograman Berbasis Platform, Informatika Universitas Negeri Padang, 2026.
 
 Aplikasi Android offline untuk mencatat pemasukan dan pengeluaran, mengatur budget bulanan, melihat riwayat dan statistik, serta membuat laporan PDF. Database dienkripsi dan data tetap berada di perangkat.
 
