@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:jangaboros_apk/widgets/empty_state.dart';
+import 'package:jangaboros_apk/widgets/startup_splash.dart';
 
 void main() {
   testWidgets('shows the empty transaction state in Indonesian', (
@@ -18,5 +19,13 @@ void main() {
       const MaterialApp(home: Scaffold(body: EmptyState())),
     );
     expect(find.text('Data kosong'), findsOneWidget);
+  });
+
+  testWidgets('shows the branded startup splash', (WidgetTester tester) async {
+    await tester.pumpWidget(const MaterialApp(home: StartupSplash()));
+
+    expect(find.text('JanganBoros'), findsOneWidget);
+    expect(find.text('Catat. Kelola. Hemat.'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 }

@@ -247,6 +247,8 @@ WorkManager dijadwalkan ulang setiap kali aplikasi dibuka dan setelah HP dinyala
 
 Navigasi bawah dengan empat tab: Dashboard, Riwayat, Laporan, Pengaturan. Tombol (+) mengapung di atas navigasi bawah pada dashboard dan riwayat.
 
+Saat database lokal sedang disiapkan ketika aplikasi dibuka, tampilkan splash screen dengan judul “JanganBoros” dan tagline “Catat. Kelola. Hemat.”. Splash screen tidak menambahkan waktu tunggu buatan; setelah inisialisasi selesai, aplikasi langsung menampilkan halaman utama.
+
 | Halaman | Isi | Aksi |
 |---|---|---|
 | Dashboard | Total masuk, keluar, dan saldo bulan ini. Progress bar budget. Maksimal 5 transaksi terakhir. Banner jika hari ini belum mencatat. | (+) ke form transaksi. Ketuk transaksi untuk ubah. Tombol untuk membuka Riwayat lengkap. |

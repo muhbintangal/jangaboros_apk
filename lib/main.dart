@@ -14,6 +14,7 @@ import 'features/transaksi/transaksi_controller.dart';
 import 'services/budget_service.dart';
 import 'services/notification_service.dart';
 import 'services/pdf_service.dart';
+import 'widgets/startup_splash.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -151,20 +152,13 @@ class _AppBootstrapState extends State<AppBootstrap> {
         useMaterial3: true,
       ),
       themeMode: ThemeMode.system,
-      home: Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: _loading
-                ? const Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CircularProgressIndicator(),
-                      SizedBox(height: 16),
-                      Text('Menyiapkan database keuangan...'),
-                    ],
-                  )
-                : Column(
+      home: _loading
+          ? const StartupSplash()
+          : Scaffold(
+              body: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Icons.error_outline, size: 48),
@@ -185,9 +179,9 @@ class _AppBootstrapState extends State<AppBootstrap> {
                       ),
                     ],
                   ),
-          ),
-        ),
-      ),
+                ),
+              ),
+            ),
     );
   }
 }
