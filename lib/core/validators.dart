@@ -1,14 +1,15 @@
 import 'constants.dart';
+import 'amount_input_formatter.dart';
 import 'date_utils.dart';
 
 String? validateAmount(String? value) {
   final trimmed = value?.trim() ?? '';
   if (trimmed.isEmpty) return 'Nominal wajib diisi';
-  if (!RegExp(r'^\d+$').hasMatch(trimmed)) {
+  final amount = parseAmountInput(trimmed);
+  if (amount == null) {
     return 'Desimal tidak diterima. Form hanya menerima angka bulat.';
   }
-  final amount = int.tryParse(trimmed);
-  if (amount == null || amount <= 0) return 'Nominal harus lebih dari 0';
+  if (amount <= 0) return 'Nominal harus lebih dari 0';
   return null;
 }
 

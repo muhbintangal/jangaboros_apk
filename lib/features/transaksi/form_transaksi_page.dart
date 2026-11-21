@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/amount_input_formatter.dart';
 import '../../core/app_spacing.dart';
 import '../../core/date_utils.dart';
 import '../../core/validators.dart';
@@ -41,7 +41,9 @@ class _FormTransaksiPageState extends State<FormTransaksiPage> {
     _date = initial == null ? DateTime.now() : DateTime.parse(initial.tanggal);
     _jenis = initial?.jenis ?? 'pengeluaran';
     _kategoriId = initial?.kategoriId;
-    _amountController.text = initial?.nominal.toString() ?? '';
+    _amountController.text = initial == null
+        ? ''
+        : formatAmountInput('${initial.nominal}');
     _noteController.text = initial?.catatan ?? '';
     _loadCategories();
   }
@@ -114,7 +116,7 @@ class _FormTransaksiPageState extends State<FormTransaksiPage> {
       final transaction = Transaksi(
         id: widget.initial?.id,
         jenis: _jenis,
-        nominal: int.parse(_amountController.text),
+        nominal: parseAmountInput(_amountController.text)!,
         tanggal: formatDate(_date),
         catatan: _noteController.text.trim().isEmpty
             ? null
@@ -193,11 +195,11 @@ class _FormTransaksiPageState extends State<FormTransaksiPage> {
                 TextFormField(
                   controller: _amountController,
                   keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  inputFormatters: [ThousandsSeparatorInputFormatter()],
                   decoration: const InputDecoration(
-                    labelText: 'Nominal',
+                    labelText: 'Nominal (Rupiah)',
                     prefixText: 'Rp ',
-                    border: OutlineInputBorder(),
+                    helperText: 'Contoh: 50.000',
                   ),
                   validator: validateAmount,
                 ),

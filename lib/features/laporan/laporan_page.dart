@@ -13,17 +13,32 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
 
 class LaporanPage extends StatefulWidget {
-  const LaporanPage({super.key});
+  const LaporanPage({
+    required this.onViewAllTransactions,
+    this.refreshToken = 0,
+    super.key,
+  });
+
+  final VoidCallback onViewAllTransactions;
+  final int refreshToken;
 
   @override
   State<LaporanPage> createState() => _LaporanPageState();
 }
 
 class _LaporanPageState extends State<LaporanPage> {
+  static const int _visibleTransactionLimit = 10;
+
   int _month = DateTime.now().month;
   int _year = DateTime.now().year;
   int _revision = 0;
   bool _exporting = false;
+
+  @override
+  void didUpdateWidget(covariant LaporanPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshToken != widget.refreshToken) _revision++;
+  }
 
   Future<void> _selectMonth() async {
     final now = DateTime.now();
@@ -141,7 +156,7 @@ class _LaporanPageState extends State<LaporanPage> {
             ),
             const SizedBox(height: AppSpacing.section),
             Text(
-              'Transaksi bulan ini',
+              'Transaksi periode ini (maks. $_visibleTransactionLimit)',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: AppSpacing.compact),
@@ -153,19 +168,30 @@ class _LaporanPageState extends State<LaporanPage> {
                     category.id: category.nama,
                 };
                 return Column(
-                  children: transactions
-                      .map(
-                        (transaction) => Card(
-                          child: ListTile(
-                            title: Text(
-                              names[transaction.kategoriId] ?? 'Kategori',
+                  children:
+                      transactions
+                          .take(_visibleTransactionLimit)
+                          .map<Widget>(
+                            (transaction) => Card(
+                              child: ListTile(
+                                title: Text(
+                                  names[transaction.kategoriId] ?? 'Kategori',
+                                ),
+                                subtitle: Text(transaction.tanggal),
+                                trailing: Text(
+                                  formatRupiah(transaction.nominal),
+                                ),
+                              ),
                             ),
-                            subtitle: Text(transaction.tanggal),
-                            trailing: Text(formatRupiah(transaction.nominal)),
+                          )
+                          .toList()
+                        ..add(
+                          OutlinedButton.icon(
+                            onPressed: widget.onViewAllTransactions,
+                            icon: const Icon(Icons.receipt_long),
+                            label: const Text('Lihat semua di Riwayat'),
                           ),
                         ),
-                      )
-                      .toList(),
                 );
               },
             ),

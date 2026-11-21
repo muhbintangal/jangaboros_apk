@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/amount_input_formatter.dart';
 import '../../core/app_spacing.dart';
 import '../../core/currency_format.dart';
 import '../../data/models/budget.dart';
@@ -36,7 +37,7 @@ class _BudgetPageState extends State<BudgetPage> {
         Budget(
           bulan: now.month,
           tahun: now.year,
-          batas: int.parse(_amountController.text),
+          batas: parseAmountInput(_amountController.text)!,
         ),
       );
       await dashboardController.load();
@@ -50,7 +51,7 @@ class _BudgetPageState extends State<BudgetPage> {
   Widget build(BuildContext context) {
     final existing = context.read<DashboardController>().budget;
     if (_amountController.text.isEmpty && existing != null) {
-      _amountController.text = existing.batas.toString();
+      _amountController.text = formatAmountInput('${existing.batas}');
     }
     return Scaffold(
       appBar: AppBar(title: const Text('Atur budget')),
@@ -61,17 +62,18 @@ class _BudgetPageState extends State<BudgetPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Batas pengeluaran bulan ini'),
+              const Text('Batas pengeluaran bulan ini (Rupiah)'),
               const SizedBox(height: AppSpacing.item),
               TextFormField(
                 controller: _amountController,
                 keyboardType: TextInputType.number,
+                inputFormatters: [ThousandsSeparatorInputFormatter()],
                 decoration: const InputDecoration(
                   prefixText: 'Rp ',
-                  border: OutlineInputBorder(),
+                  helperText: 'Contoh: 50.000',
                 ),
                 validator: (value) {
-                  final amount = int.tryParse(value ?? '');
+                  final amount = parseAmountInput(value);
                   if (amount == null || amount <= 0) {
                     return 'Budget harus lebih dari 0';
                   }

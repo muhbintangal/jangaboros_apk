@@ -9,6 +9,7 @@ void main() {
       expect(validateAmount('-2'), isNotNull);
       expect(validateAmount('1.5'), startsWith('Desimal tidak diterima'));
       expect(validateAmount('25000'), isNull);
+      expect(validateAmount('25.000'), isNull);
     });
   });
 
@@ -26,5 +27,6 @@ void main() {
       'Nama kategori sudah digunakan',
     );
     expect(validateCategoryName('Kesehatan', ['Makanan']), isNull);
+    expect(validateCategoryName('A' * 20, []), isNull);
   });
 }

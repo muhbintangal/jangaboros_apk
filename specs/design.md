@@ -249,12 +249,12 @@ Navigasi bawah dengan empat tab: Dashboard, Riwayat, Laporan, Pengaturan. Tombol
 
 | Halaman | Isi | Aksi |
 |---|---|---|
-| Dashboard | Total masuk, keluar, dan saldo bulan ini. Progress bar budget. Transaksi terakhir. Banner jika hari ini belum mencatat. | (+) ke form transaksi. Ketuk transaksi untuk ubah. |
+| Dashboard | Total masuk, keluar, dan saldo bulan ini. Progress bar budget. Maksimal 5 transaksi terakhir. Banner jika hari ini belum mencatat. | (+) ke form transaksi. Ketuk transaksi untuk ubah. Tombol untuk membuka Riwayat lengkap. |
 | Form transaksi | Toggle jenis, nominal, dropdown kategori, tombol "Tambah kategori", tanggal, catatan | Simpan, Batal |
 | Riwayat | Daftar transaksi, filter bulan, rentang tanggal, kategori | Ketuk untuk ubah atau hapus |
 | Budget (dari Dashboard) | Input batas bulanan, progress bar | Simpan |
 | Kategori (dari Pengaturan) | Daftar kategori per jenis, tampil/sembunyi default | Tambah, ubah, hapus, sembunyikan |
-| Laporan | Pilih bulan dan tahun, rekap, pratinjau, Ekspor PDF | Ekspor |
+| Laporan | Pilih bulan dan tahun, rekap lengkap, maksimal 10 transaksi pada daftar layar, pratinjau, Ekspor PDF | Ekspor; tombol untuk membuka Riwayat lengkap. Batas 10 hanya untuk daftar layar; ringkasan dan PDF tetap memakai semua transaksi periode. |
 | Statistik (dari Laporan) | Diagram persentase per kategori | Pilih bulan |
 | Pengaturan | Info pengingat pukul 18.00, peringatan data, tentang aplikasi | Buka pengaturan notifikasi Android |
 

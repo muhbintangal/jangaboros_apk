@@ -87,10 +87,12 @@ class _FilterSheetState extends State<FilterSheet> {
         AppSpacing.pageHorizontal,
         MediaQuery.viewInsetsOf(context).bottom + AppSpacing.pageTop,
       ),
-      child: Wrap(
-        runSpacing: AppSpacing.item,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text('Filter riwayat', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: AppSpacing.item),
           OutlinedButton.icon(
             onPressed: _selectMonth,
             icon: const Icon(Icons.calendar_month),
@@ -98,6 +100,7 @@ class _FilterSheetState extends State<FilterSheet> {
               _month == null ? 'Pilih bulan' : 'Bulan $_month/$_year',
             ),
           ),
+          const SizedBox(height: AppSpacing.compact),
           OutlinedButton.icon(
             onPressed: _selectRange,
             icon: const Icon(Icons.date_range),
@@ -107,6 +110,7 @@ class _FilterSheetState extends State<FilterSheet> {
                   : '$_startDate – $_endDate',
             ),
           ),
+          const SizedBox(height: AppSpacing.compact),
           DropdownButtonFormField<int?>(
             initialValue: _categoryId,
             decoration: const InputDecoration(labelText: 'Kategori'),
@@ -124,31 +128,37 @@ class _FilterSheetState extends State<FilterSheet> {
             ],
             onChanged: (value) => setState(() => _categoryId = value),
           ),
+          const SizedBox(height: AppSpacing.item),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              TextButton(
-                onPressed: () => setState(() {
-                  _month = null;
-                  _year = null;
-                  _startDate = null;
-                  _endDate = null;
-                  _categoryId = null;
-                }),
-                child: const Text('Hapus filter'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(
-                  context,
-                  HistoryFilter(
-                    bulan: _month,
-                    tahun: _year,
-                    tanggalMulai: _startDate,
-                    tanggalSelesai: _endDate,
-                    kategoriId: _categoryId,
-                  ),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => setState(() {
+                    _month = null;
+                    _year = null;
+                    _startDate = null;
+                    _endDate = null;
+                    _categoryId = null;
+                  }),
+                  child: const Text('Hapus filter'),
                 ),
-                child: const Text('Terapkan'),
+              ),
+              const SizedBox(width: AppSpacing.item),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => Navigator.pop(
+                    context,
+                    HistoryFilter(
+                      bulan: _month,
+                      tahun: _year,
+                      tanggalMulai: _startDate,
+                      tanggalSelesai: _endDate,
+                      kategoriId: _categoryId,
+                    ),
+                  ),
+                  icon: const Icon(Icons.check),
+                  label: const Text('Terapkan'),
+                ),
               ),
             ],
           ),

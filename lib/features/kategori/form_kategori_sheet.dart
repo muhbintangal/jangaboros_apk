@@ -101,6 +101,7 @@ class _FormKategoriSheetState extends State<FormKategoriSheet> {
         MediaQuery.viewInsetsOf(context).bottom + AppSpacing.pageTop,
       ),
       child: Form(
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         key: _formKey,
         child: ListView(
           shrinkWrap: true,
@@ -127,7 +128,6 @@ class _FormKategoriSheetState extends State<FormKategoriSheet> {
             const SizedBox(height: AppSpacing.item),
             TextFormField(
               controller: _nameController,
-              maxLength: categoryNameMaxLength,
               decoration: const InputDecoration(labelText: 'Nama kategori'),
               validator: (value) =>
                   KategoriRepository.validateName(value ?? '', const []),

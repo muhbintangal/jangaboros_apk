@@ -96,7 +96,7 @@ Format: `[ ]` belum, `[x]` selesai.
 - [x] **T-16 Form transaksi**
   - Acuan: `requirements.md` F-01 sampai F-04, Alur A, `design.md` bagian 9
   - Selesai jika: toggle jenis, nominal, dropdown kategori sesuai jenis, tanggal default hari ini, catatan. Validasi tampil sesuai tabel. Simpan memakai repository dan memperbarui dashboard.
-  - Catatan hasil: Form pemasukan/pengeluaran mendukung nominal bulat, kategori sesuai jenis, tanggal hari ini, catatan opsional, validasi service, dan penyimpanan repository.
+  - Catatan hasil: Form pemasukan/pengeluaran menampilkan pemisah ribuan dan awalan Rp, memvalidasi nominal bulat, kategori, tanggal, dan catatan, lalu menyimpan melalui repository. Riwayat dimuat ulang setelah form ditutup.
 
 - [x] **T-17 Dashboard dengan progress bar budget**
   - Acuan: `requirements.md` F-15, F-16, F-17, `design.md` bagian 10
@@ -106,7 +106,7 @@ Format: `[ ]` belum, `[x]` selesai.
 - [x] **T-18 Halaman budget**
   - Acuan: `requirements.md` F-13, Alur B
   - Selesai jika: batas bisa diubah dan langsung terlihat di dashboard.
-  - Catatan hasil: Halaman atur budget memvalidasi batas positif, menyimpan budget bulan ini, dan memuat ulang dashboard.
+  - Catatan hasil: Halaman budget menampilkan pemisah ribuan dan awalan Rp, memvalidasi batas positif, menyimpan budget bulan ini, dan memuat ulang dashboard.
 
 - [x] **T-19 Alert budget di layar**
   - Acuan: `requirements.md` F-19 sampai F-21, `design.md` bagian 7
@@ -118,7 +118,7 @@ Format: `[ ]` belum, `[x]` selesai.
 - [x] **T-20 Halaman kategori**
   - Acuan: `requirements.md` F-06, F-07, F-08, F-11, Alur C dan D
   - Selesai jika: daftar kategori dipisah per jenis. Tambah kategori dengan ikon dan warna dari daftar tetap. Kategori default bisa disembunyikan, tidak bisa dihapus.
-  - Catatan hasil: Halaman kategori memisahkan pemasukan/pengeluaran, menyediakan daftar ikon/warna tetap, ubah kategori custom, dan sembunyikan/tampilkan kategori default.
+  - Catatan hasil: Halaman kategori memisahkan pemasukan/pengeluaran, menyediakan daftar ikon/warna tetap dan pengelolaan kategori; nama di atas 20 karakter kini tetap dapat diketik agar validasi batas tampil sebelum penyimpanan.
 
 - [x] **T-21 Tambah kategori dari form transaksi**
   - Acuan: `requirements.md` F-10, Alur C
@@ -133,7 +133,7 @@ Format: `[ ]` belum, `[x]` selesai.
 - [x] **T-23 Riwayat dan filter**
   - Acuan: `requirements.md` F-29, F-30, `design.md` bagian 9
   - Selesai jika: daftar terbaru di atas. Filter bulan, rentang tanggal, dan kategori bekerja. Ubah dan hapus transaksi dengan konfirmasi.
-  - Catatan hasil: Riwayat diurutkan terbaru dahulu dan mendukung filter bulan/rentang tanggal/kategori serta edit dan hapus dengan konfirmasi.
+  - Catatan hasil: Riwayat menampilkan semua transaksi secara default, dimuat ulang setelah transaksi baru, dan mendukung filter bulan/rentang tanggal/kategori dengan tombol Terapkan yang terlihat, indikator filter aktif, serta aksi hapus filter.
 
 ## Fase 5: Pengingat harian
 
@@ -162,7 +162,7 @@ Format: `[ ]` belum, `[x]` selesai.
 - [x] **T-28 Rekap bulanan**
   - Acuan: `requirements.md` F-31, Alur E
   - Selesai jika: pilih bulan dan tahun, total masuk, keluar, dan selisih tampil dengan benar.
-  - Catatan hasil: Laporan dapat memilih bulan/tahun dan menghitung total pemasukan, pengeluaran, serta selisih untuk periode tersebut.
+  - Catatan hasil: Laporan dapat memilih bulan/tahun dan menghitung rekap dari semua transaksi; daftar layar dibatasi 10 transaksi dengan tombol menuju Riwayat lengkap.
 
 - [x] **T-29 Data kosong**
   - Acuan: `requirements.md` F-32

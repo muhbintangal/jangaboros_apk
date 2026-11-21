@@ -110,6 +110,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
+  int _transactionRevision = 0;
   final List<String> _titles = const [
     'Dashboard',
     'Riwayat',
@@ -149,13 +150,25 @@ class _HomeShellState extends State<HomeShell> {
     }
   }
 
+  void _selectPage(int index) {
+    setState(() {
+      _selectedIndex = index;
+      if (index == 1 || index == 2) _transactionRevision++;
+    });
+  }
+
+  void _openHistory() => _selectPage(1);
+
   @override
   Widget build(BuildContext context) {
-    final pages = const [
-      DashboardPage(),
-      RiwayatPage(),
-      LaporanPage(),
-      PengaturanPage(),
+    final pages = <Widget>[
+      DashboardPage(onViewAllTransactions: _openHistory),
+      RiwayatPage(refreshToken: _transactionRevision),
+      LaporanPage(
+        onViewAllTransactions: _openHistory,
+        refreshToken: _transactionRevision,
+      ),
+      const PengaturanPage(),
     ];
     return Scaffold(
       appBar: AppBar(title: Text(_titles[_selectedIndex])),
@@ -170,6 +183,7 @@ class _HomeShellState extends State<HomeShell> {
                   ),
                 );
                 if (context.mounted) {
+                  setState(() => _transactionRevision++);
                   await context.read<DashboardController>().load();
                 }
               },
@@ -178,8 +192,7 @@ class _HomeShellState extends State<HomeShell> {
           : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) =>
-            setState(() => _selectedIndex = index),
+        onDestinationSelected: _selectPage,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),

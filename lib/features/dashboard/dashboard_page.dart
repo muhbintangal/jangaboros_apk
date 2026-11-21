@@ -10,7 +10,9 @@ import '../budget/budget_page.dart';
 import 'dashboard_controller.dart';
 
 class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key});
+  const DashboardPage({required this.onViewAllTransactions, super.key});
+
+  final VoidCallback onViewAllTransactions;
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +124,7 @@ class DashboardPage extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.section),
           Text(
-            'Transaksi terakhir',
+            '5 transaksi terakhir',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: AppSpacing.compact),
@@ -146,6 +148,12 @@ class DashboardPage extends StatelessWidget {
                 ),
               ),
             ),
+          const SizedBox(height: AppSpacing.compact),
+          OutlinedButton.icon(
+            onPressed: onViewAllTransactions,
+            icon: const Icon(Icons.receipt_long),
+            label: const Text('Lihat semua di Riwayat'),
+          ),
           const SizedBox(height: AppSpacing.item),
           Text(
             'Data keuangan tersimpan hanya di perangkat ini.',
