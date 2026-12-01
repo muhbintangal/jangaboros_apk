@@ -1,6 +1,10 @@
-# Design: Aplikasi Pencatat Keuangan Harian Pribadi
+# Design: Aplikasi Pencatat Keuangan Harian Pribadi (JanganBoros)
 
 Dokumen ini menjelaskan struktur folder, skema database, daftar kelas, dan navigasi. Kode harus mengikuti bagian ini. Jika perlu mengubah sesuatu di sini, perbarui dokumen ini dulu sebelum mengubah kode.
+
+**Riwayat revisi**
+- Revisi 1: versi awal.
+- Revisi 2: penambahan scan struk (parser nominal, service OCR, integrasi form pengeluaran). Bagian yang berubah atau baru diberi tanda **[rev 2]**. Skema database tidak berubah.
 
 ## 1. Struktur folder
 
@@ -17,7 +21,7 @@ janganboros_apk/
 │   ├── main.dart                  titik masuk, inisialisasi database dan notifikasi
 │   ├── app.dart                   MaterialApp, tema terang dan gelap, rute
 │   ├── core/
-│   │   ├── constants.dart         ikon dan warna tetap, jam pengingat, ambang budget
+│   │   ├── constants.dart         ikon dan warna tetap, jam pengingat, ambang budget, kata kunci struk
 │   │   ├── currency_format.dart   format Rupiah
 │   │   ├── date_utils.dart        format YYYY-MM-DD, awal dan akhir bulan
 │   │   └── validators.dart        validasi nominal dan nama kategori
@@ -36,13 +40,15 @@ janganboros_apk/
 │   │       ├── budget_repository.dart
 │   │       └── alert_log_repository.dart
 │   ├── services/
-│   │   ├── budget_service.dart    hitung total, cek ambang, catat alert
+│   │   ├── budget_service.dart        hitung total, cek ambang, catat alert
 │   │   ├── notification_service.dart  inisialisasi, izin, tampilkan notifikasi
-│   │   ├── reminder_worker.dart   callback WorkManager pukul 18.00
-│   │   └── pdf_service.dart       buat dan simpan PDF laporan
+│   │   ├── reminder_worker.dart       callback WorkManager pukul 18.00
+│   │   ├── pdf_service.dart           buat dan simpan PDF laporan
+│   │   ├── receipt_parser.dart        **[rev 2]** fungsi murni pencari nominal total dari teks. Tidak mengimpor paket ML Kit.
+│   │   └── receipt_scanner_service.dart  **[rev 2]** ambil foto, jalankan OCR ML Kit, hapus foto sementara
 │   ├── features/
 │   │   ├── dashboard/             dashboard_page.dart, dashboard_controller.dart
-│   │   ├── transaksi/             form_transaksi_page.dart, transaksi_controller.dart
+│   │   ├── transaksi/             form_transaksi_page.dart, transaksi_controller.dart (berisi alur scan **[rev 2]**)
 │   │   ├── kategori/              kategori_page.dart, form_kategori_sheet.dart, hapus_kategori_dialog.dart
 │   │   ├── budget/                budget_page.dart
 │   │   ├── riwayat/               riwayat_page.dart, filter_sheet.dart
@@ -57,7 +63,8 @@ janganboros_apk/
 ├── test/
 │   ├── budget_service_test.dart
 │   ├── kategori_rules_test.dart
-│   └── validators_test.dart
+│   ├── validators_test.dart
+│   └── receipt_parser_test.dart   **[rev 2]**
 ├── pubspec.yaml
 └── README.md
 ```
@@ -66,6 +73,8 @@ Aturan folder:
 - `data/` tidak boleh mengimpor `features/`.
 - `features/` boleh memanggil `services/` dan `data/repositories/`.
 - `widgets/` tidak boleh memanggil database.
+- **[rev 2]** `receipt_parser.dart` tidak boleh mengimpor paket ML Kit atau `image_picker`. Hanya `receipt_scanner_service.dart` yang memakai kedua paket tersebut.
+- **[rev 2]** `features/` tidak memanggil paket ML Kit secara langsung. Pemanggilan melalui `ReceiptScannerService`.
 
 ## 2. Paket yang dipakai
 
@@ -82,12 +91,14 @@ Aturan folder:
 | `provider` | State management |
 | `fl_chart` | Grafik statistik (tambahan) |
 | `intl` | Format tanggal dan angka |
+| **[rev 2]** `google_mlkit_text_recognition` | Pengenalan teks pada foto struk, berjalan di perangkat |
+| **[rev 2]** `image_picker` | Mengambil foto dari kamera atau memilih dari galeri |
 
-Versi dipilih saat `flutter pub add`. Sebelum dipasang, cek di pub.dev bahwa paket mendukung Android minSdk 23.
+Versi dipilih saat `flutter pub add`. Sebelum dipasang, cek di pub.dev bahwa paket mendukung Android minSdk 23 dan kompatibel dengan Gradle serta Kotlin proyek. **[rev 2]** Versi yang tercantum di panduan implementasi bersifat contoh dan wajib dicek ulang.
 
 ## 3. Skema database
 
-Database bernama `keuangan.db`, dienkripsi dengan kunci dari `key_store.dart`.
+Database bernama `keuangan.db`, dienkripsi dengan kunci dari `key_store.dart`. **[rev 2]** Tidak ada perubahan skema pada revisi ini. Foto struk tidak disimpan di tabel mana pun.
 
 ```sql
 PRAGMA foreign_keys = ON;
@@ -171,6 +182,11 @@ Kategori default memiliki `is_default = 1`.
 - Jam pengingat: 18 (pukul 18.00).
 - Ambang alert: 80 dan 100 (persen).
 - Batas panjang nama kategori: 20. Batas panjang catatan: 200.
+- **[rev 2]** Kata kunci total: `GRAND TOTAL`, `TOTAL BAYAR`, `TOTAL BELANJA`, `TOTAL`, `JUMLAH`, `TAGIHAN`.
+- **[rev 2]** Kata pengecualian (baris yang memuatnya diabaikan): `SUBTOTAL`, `SUB TOTAL`, `TOTAL ITEM`, `TOTAL QTY`, `TOTAL HEMAT`.
+- **[rev 2]** Jumlah baris lanjutan yang diperiksa jika baris kata kunci tidak memuat angka: 2.
+- **[rev 2]** Rentang nominal hasil scan yang diterima: 1 sampai 999.999.999.
+- **[rev 2]** Target waktu pengenalan teks per foto: 2 detik (lihat NF-08).
 
 ## 5. Daftar kelas dan tanggung jawab
 
@@ -197,9 +213,16 @@ Kategori default memiliki `is_default = 1`.
   - `jalankan()`: cek transaksi hari ini lalu tampilkan notifikasi bila perlu.
 - `PdfService`
   - `buatLaporan(bulan, tahun)`: mengembalikan bytes PDF atau null jika data kosong.
+- **[rev 2]** `ReceiptParser`
+  - `int? ekstrakNominalTotal(String teks)`: mengembalikan nominal total terbesar dari teks struk, atau null jika tidak ada kandidat yang valid. Fungsi murni tanpa efek samping.
+- **[rev 2]** `ReceiptScannerService`
+  - `Future<HasilScan?> scan(ImageSource sumber)`: mengambil foto dari kamera atau galeri, menjalankan OCR, menghapus foto sementara, lalu mengembalikan `HasilScan`. Mengembalikan null jika pengguna membatalkan.
+  - `dispose()`: menutup `TextRecognizer`. Dipanggil saat controller dibuang.
+- **[rev 2]** `HasilScan` (kelas data kecil): `teks` (String), `nominal` (int?).
 
 ### Fitur (`features/`)
 Setiap fitur memiliki halaman dan controller (`ChangeNotifier` dengan `provider`). Controller memanggil repository dan service, bukan database langsung.
+- **[rev 2]** `TransaksiController.scanStruk(ImageSource sumber)`: memanggil `ReceiptScannerService.scan`, mengonversi nominal ke `int`, mengisi state nominal, dan menyimpan status pesan (`berhasil`, `tidakTerbaca`, `gagal`, `dibatalkan`). Hanya berjalan jika jenis transaksi = pengeluaran. Jika kolom nominal sudah berisi angka yang berbeda dari hasil scan, controller menandai kondisi ini (`perluKonfirmasiGanti`) dan menunggu pilihan pengguna dari halaman: `ganti` atau `pertahankan`. Halaman menampilkan pesan dan dialog sesuai status.
 
 ## 6. Aturan validasi
 
@@ -215,6 +238,14 @@ Setiap fitur memiliki halaman dan controller (`ChangeNotifier` dengan `provider`
 | Hapus kategori dipakai transaksi tanpa tujuan | Tombol konfirmasi tidak aktif sampai tujuan dipilih |
 | Tujuan pemindahan jenisnya berbeda | Tujuan tidak ditampilkan dalam daftar pilihan |
 | Kategori default dihapus | Tombol hapus tidak tersedia. Yang tersedia: sembunyikan. |
+| **[rev 2]** Scan: nominal tidak ditemukan | Kolom nominal tidak diubah. Pesan "Nominal tidak terbaca. Silakan isi manual." |
+| **[rev 2]** Scan: nominal di luar 1 sampai 999.999.999 | Dianggap tidak terbaca. Sama seperti baris di atas. |
+| **[rev 2]** Scan: error saat OCR atau pengambilan foto | Pesan "Gagal memindai struk. Silakan isi manual." Form tetap utuh. |
+| **[rev 2]** Scan: pengguna membatalkan | Tidak ada perubahan pada form. |
+| **[rev 2]** Jenis pemasukan dipilih | Tombol "Scan Struk" tidak ditampilkan. |
+| **[rev 2]** Scan: kolom nominal kosong | Kolom langsung terisi hasil scan. Tidak ada dialog. |
+| **[rev 2]** Scan: kolom berisi angka yang sama dengan hasil scan | Kolom tidak berubah. Tidak ada dialog. |
+| **[rev 2]** Scan: kolom berisi angka berbeda dari hasil scan | Dialog "Ganti nominal Rp{lama} dengan Rp{baru}?" dengan tombol Ganti dan Pertahankan. Tombol Ganti mengisi kolom. Pertahankan, atau dialog ditutup, membiarkan kolom tetap. |
 
 ## 7. Alur alert budget (di dalam service)
 
@@ -243,16 +274,54 @@ ketuk notifikasi: buka aplikasi di dashboard
 
 WorkManager dijadwalkan ulang setiap kali aplikasi dibuka dan setelah HP dinyalakan ulang.
 
-## 9. Navigasi
+## 9. Alur scan struk **[rev 2]**
+
+```
+pengguna menekan "Scan Struk" di form pengeluaran:
+    pilih sumber: Kamera | Galeri
+    jika dibatalkan: selesai, form tidak berubah
+    foto disimpan sementara di folder cache aplikasi
+    teks = OCR(foto) menggunakan TextRecognizer (Latin)
+    hapus foto sementara (selalu, di blok finally, baik berhasil maupun gagal)
+    jika OCR error: tampilkan "Gagal memindai struk. Silakan isi manual."
+    nominal = ReceiptParser.ekstrakNominalTotal(teks)
+    jika nominal null: tampilkan "Nominal tidak terbaca. Silakan isi manual."
+    jika ada:
+        jika kolom nominal kosong, atau nilainya sama dengan hasil scan:
+            isi kolom nominal dengan int; tidak ada dialog
+        jika kolom berisi angka berbeda:
+            tampilkan dialog "Ganti nominal Rp{lama} dengan Rp{baru}?" (tombol Ganti, Pertahankan)
+            Ganti: isi kolom dengan hasil scan
+            Pertahankan atau dialog ditutup: kolom tidak berubah
+    tidak ada penyimpanan otomatis; transaksi baru tersimpan saat pengguna menekan Simpan
+```
+
+### Aturan parsing nominal (`ReceiptParser`) **[rev 2]**
+
+1. Ubah teks menjadi huruf besar dan pecah per baris.
+2. Baris kandidat adalah baris yang memuat salah satu kata kunci total dan tidak memuat kata pengecualian.
+3. Dalam setiap baris kandidat, cari angka dengan dua pola, dengan urutan berikut:
+   - Pola ribuan: `\d{1,3}(?:[.,]\d{3})+`. Contoh cocok: `25.000`, `1.250.000`.
+   - Pola polos: `(?<!\d)\d{4,9}(?!\d)`. Dipakai hanya jika pola ribuan tidak cocok. Contoh: `25000`.
+   - Bagian desimal seperti `,00` tidak ikut dicocokkan karena pola ribuan berhenti sebelum koma desimal. Angka dengan desimal dua digit seperti `25,50` tidak dicocokkan sama sekali, sehingga dilewati.
+   - Pemisah `.` dan `,` pada pola ribuan dihapus sebelum dikonversi ke `int`.
+4. Jika baris kata kunci tidak memuat angka, periksa hingga 2 baris berikutnya.
+5. Kumpulkan semua kandidat nominal, lalu pilih yang terbesar.
+6. Nilai di luar rentang 1 sampai 999.999.999 diabaikan.
+7. Kata TUNAI tidak dipakai sebagai kata kunci.
+
+Catatan: aturan ini menggantikan pendekatan pada panduan implementasi yang (a) mengambil kecocokan pertama, (b) menghapus semua pemisah termasuk bagian desimal, dan (c) memakai pola polos yang terlalu longgar.
+
+## 10. Navigasi
 
 Navigasi bawah dengan empat tab: Dashboard, Riwayat, Laporan, Pengaturan. Tombol (+) mengapung di atas navigasi bawah pada dashboard dan riwayat.
 
-Saat database lokal sedang disiapkan ketika aplikasi dibuka, tampilkan splash screen dengan judul “JanganBoros” dan tagline “Catat. Kelola. Hemat.”. Splash screen tidak menambahkan waktu tunggu buatan; setelah inisialisasi selesai, aplikasi langsung menampilkan halaman utama.
+Saat database lokal sedang disiapkan ketika aplikasi dibuka, tampilkan splash screen dengan judul "JanganBoros" dan tagline "Catat. Kelola. Hemat.". Splash screen tidak menambahkan waktu tunggu buatan; setelah inisialisasi selesai, aplikasi langsung menampilkan halaman utama.
 
 | Halaman | Isi | Aksi |
 |---|---|---|
 | Dashboard | Total masuk, keluar, dan saldo bulan ini. Progress bar budget. Maksimal 5 transaksi terakhir. Banner jika hari ini belum mencatat. | (+) ke form transaksi. Ketuk transaksi untuk ubah. Tombol untuk membuka Riwayat lengkap. |
-| Form transaksi | Toggle jenis, nominal, dropdown kategori, tombol "Tambah kategori", tanggal, catatan | Simpan, Batal |
+| Form transaksi | Toggle jenis, nominal, dropdown kategori, tombol "Tambah kategori", tanggal, catatan. **[rev 2]** Tombol "Scan Struk" (hanya jenis pengeluaran) dengan pilihan Kamera atau Galeri. | Simpan, Batal, Scan Struk |
 | Riwayat | Daftar transaksi, filter bulan, rentang tanggal, kategori | Ketuk untuk ubah atau hapus |
 | Budget (dari Dashboard) | Input batas bulanan, progress bar | Simpan |
 | Kategori (dari Pengaturan) | Daftar kategori per jenis, tampil/sembunyi default | Tambah, ubah, hapus, sembunyikan |
@@ -260,14 +329,27 @@ Saat database lokal sedang disiapkan ketika aplikasi dibuka, tampilkan splash sc
 | Statistik (dari Laporan) | Diagram persentase per kategori | Pilih bulan |
 | Pengaturan | Info pengingat pukul 18.00, peringatan data, tentang aplikasi | Buka pengaturan notifikasi Android |
 
-## 10. Tampilan dan aksesibilitas
+## 11. Tampilan dan aksesibilitas
 - Tema terang dan gelap mengikuti pengaturan sistem.
 - Progress bar budget: hijau di bawah 80%, kuning 80% sampai 99%, merah di 100% ke atas.
 - Ukuran teks memakai skala font sistem, dibatasi 1,3.
 - Target sentuh minimal 48 dp.
 - Semua ikon kategori dengan label teks.
+- **[rev 2]** Saat OCR berjalan, tampilkan indikator proses dan nonaktifkan tombol Scan Struk sampai proses selesai.
+- **[rev 2]** Tata letak form pengeluaran: tombol "Scan Struk" berada tepat di bawah kolom nominal, lebar penuh, dengan ikon kamera. Saat ditekan, muncul bottom sheet dengan dua pilihan, "Kamera" dan "Galeri", masing-masing tinggi minimal 48 dp. Tombol Batal berada di bawah bottom sheet.
 
-## 11. Pengujian
+## 12. Pengujian
 - Unit test untuk `BudgetService`, aturan kategori, dan validator.
-- Uji manual di emulator dan di HP Android fisik untuk notifikasi dan PDF.
-- Hasil uji dicatat di `tasks.md` dengan status Sesuai atau Tidak sesuai.
+- **[rev 2]** Unit test untuk `ReceiptParser` di `receipt_parser_test.dart`, minimal mencakup:
+  - `TOTAL 25.000` menghasilkan 25000.
+  - `TOTAL BAYAR Rp 1.250.000,00` menghasilkan 1250000.
+  - `SUBTOTAL 30.000` disertai `TOTAL 27.500` menghasilkan 27500.
+  - `TOTAL 10.000` dan `GRAND TOTAL 12.000` dalam teks yang sama menghasilkan 12000.
+  - Nominal di baris di bawah kata kunci (sampai 2 baris) terbaca.
+  - `TOTAL ITEM 3` tanpa nominal lain menghasilkan null.
+  - `TOTAL 25,50` menghasilkan null.
+  - Teks tanpa kata kunci menghasilkan null.
+  - Kata `TUNAI` saja menghasilkan null.
+- Uji manual di emulator dan di HP Android fisik untuk notifikasi, PDF, dan scan struk.
+- **[rev 2]** Uji manual scan dengan minimal 10 struk berbeda: thermal pudar, foto miring, dari kamera, dari galeri, dan screenshot e-wallet. Hasil dicatat per struk.
+- Hasil uji dicatat di `tasks_v2.md` dengan status Sesuai atau Tidak sesuai.

@@ -1,7 +1,11 @@
-# Requirements: Aplikasi Pencatat Keuangan Harian Pribadi
+# Requirements: Aplikasi Pencatat Keuangan Harian Pribadi (JanganBoros)
+
+**Riwayat revisi**
+- Revisi 1: versi awal (catat transaksi, kategori, budget, alert, pengingat, riwayat, laporan PDF, statistik).
+- Revisi 2: penambahan scan struk belanja dengan Google ML Kit Text Recognition. Bagian yang berubah atau baru diberi tanda **[rev 2]**.
 
 ## 1. Tujuan
-Aplikasi Android untuk mencatat pemasukan dan pengeluaran harian, mengatur budget bulanan, dan mengekspor laporan keuangan ke PDF. Data hanya disimpan di HP pengguna.
+Aplikasi Android untuk mencatat pemasukan dan pengeluaran harian, mengatur budget bulanan, mengekspor laporan keuangan ke PDF, dan mengisi nominal pengeluaran dari foto struk. Data hanya disimpan di HP pengguna.
 
 ## 2. Pengguna
 Satu pengguna per aplikasi. Tidak ada akun, login, atau sinkronisasi.
@@ -15,6 +19,7 @@ Termasuk:
 - Riwayat dengan filter
 - Laporan bulanan dan ekspor PDF
 - Statistik persentase pengeluaran per kategori (fitur tambahan)
+- **[rev 2]** Scan struk belanja untuk mengisi nominal total pengeluaran secara otomatis, dengan pengenalan teks di perangkat
 
 Tidak termasuk:
 - Integrasi bank atau e-wallet
@@ -24,6 +29,9 @@ Tidak termasuk:
 - Backup dan ekspor data (lihat risiko di bagian 9)
 - PIN atau biometrik
 - iOS dan web
+- **[rev 2]** Membaca daftar item satu per satu dari struk (scan hanya mengambil nominal total)
+- **[rev 2]** Menyimpan foto struk di aplikasi maupun di galeri
+- **[rev 2]** Pengenalan format struk khusus per toko atau per aplikasi e-wallet
 
 ## 4. Kebutuhan fungsional
 
@@ -81,25 +89,39 @@ Tidak termasuk:
 ### Statistik (tambahan)
 - **F-36** Diagram pie atau batang menampilkan persentase pengeluaran per kategori bulan berjalan.
 
+### Scan struk **[rev 2]**
+- **F-37** Di form transaksi dengan jenis Pengeluaran, pengguna dapat memindai struk dengan memilih sumber Kamera atau Galeri. Tombol scan tidak tampil untuk jenis Pemasukan.
+- **F-38** Pengenalan teks berjalan di perangkat dan tidak memerlukan internet. Foto tidak dikirim ke server mana pun.
+- **F-39** Nominal total diambil dari baris yang memuat kata kunci total: TOTAL, TOTAL BAYAR, GRAND TOTAL, TOTAL BELANJA, JUMLAH, atau TAGIHAN. Baris yang memuat SUBTOTAL, SUB TOTAL, TOTAL ITEM, TOTAL QTY, atau TOTAL HEMAT diabaikan. Kata TUNAI tidak dipakai karena nilainya dapat mencakup uang kembalian.
+- **F-40** Jika ada lebih dari satu nominal kandidat, nominal terbesar yang dipilih.
+- **F-41** Hasil scan hanya mengisi kolom nominal. Transaksi belum tersimpan sampai pengguna menekan Simpan. Pengguna dapat mengubah nominal hasil scan.
+- **F-42** Jika nominal tidak ditemukan atau gagal dibaca, form tetap terbuka dan menampilkan pesan "Nominal tidak terbaca. Silakan isi manual." Jika proses gagal karena error, pesan yang tampil adalah "Gagal memindai struk. Silakan isi manual."
+- **F-43** Pengguna dapat membatalkan scan. Isi form tidak berubah jika scan dibatalkan.
+- **F-44** Foto sementara dihapus setelah proses pengenalan selesai, baik berhasil maupun gagal. Foto tidak disimpan ke galeri.
+- **F-45** Pemindaian hanya berjalan saat pengguna menekan tombol scan. Tidak ada pemindaian otomatis di latar belakang.
+- **F-46** Jika kolom nominal sudah berisi angka yang berbeda dari hasil scan, sistem menampilkan dialog konfirmasi dengan pilihan Ganti atau Pertahankan. Kolom diubah hanya jika pengguna memilih Ganti. Jika kolom kosong atau nilainya sama dengan hasil scan, kolom langsung terisi tanpa dialog. Menutup dialog sama dengan memilih Pertahankan.
+
 ## 5. Kebutuhan nonfungsional
-- **NF-01** Input transaksi dapat diselesaikan dalam maksimal 3 ketukan dari dashboard.
+- **NF-01** Input transaksi manual dapat diselesaikan dalam maksimal 3 ketukan dari dashboard. **[rev 2]** Jalur scan struk dikecualikan dari batas ini.
 - **NF-02** Berjalan di Android 6.0 (API 23) ke atas. Versi paket harus dicek kompatibilitasnya sebelum dipasang.
 - **NF-03** Database dienkripsi. Kunci disimpan di Android Keystore melalui `flutter_secure_storage`.
 - **NF-04** Membuka aplikasi dan menyimpan transaksi selesai dalam kurang dari 0,5 detik pada perangkat uji. Diukur dengan stopwatch di perangkat uji yang dipilih.
 - **NF-05** Mendukung mode terang dan gelap, dengan kontras teks minimal 4,5:1 untuk teks normal.
 - **NF-06** Ukuran teks mengikuti pengaturan font sistem Android, sampai batas skala 1,3.
 - **NF-07** Semua teks UI dalam bahasa Indonesia.
+- **NF-08** **[rev 2]** Proses pengenalan teks satu foto struk ditargetkan selesai dalam 2 detik pada perangkat uji. Diukur dengan stopwatch dan dicatat di `tasks_v2.md`. Target ini belum final dan dapat direvisi setelah uji di perangkat.
 
 ## 6. Aturan data
 - Nominal disimpan sebagai `INTEGER` dalam Rupiah.
 - Tanggal disimpan sebagai `TEXT` format `YYYY-MM-DD`.
 - Setiap transaksi wajib memiliki kategori dengan jenis yang sama.
+- **[rev 2]** Nominal hasil scan dikonversi ke `INTEGER` sebelum masuk form. Foto struk tidak disimpan di database maupun di penyimpanan permanen.
 
 ## 7. Alur utama
 
 **Alur A: Catat transaksi**
 1. Pengguna menekan tombol (+) di dashboard.
-2. Pilih jenis, isi nominal, pilih kategori, lalu simpan. Tanggal dan catatan opsional.
+2. Pilih jenis, isi nominal (atau pindai struk, lihat Alur G), pilih kategori, lalu simpan. Tanggal dan catatan opsional.
 3. Sistem menyimpan dan memeriksa ambang budget.
 4. Jika ada ambang baru terlampaui, tampil alert.
 5. Dashboard diperbarui.
@@ -128,12 +150,22 @@ Tidak termasuk:
 **Alur F: Pengingat harian**
 Diatur di bagian 4 (F-22 sampai F-28).
 
+**Alur G: Scan struk (pengeluaran)** **[rev 2]**
+1. Di form pengeluaran, pengguna menekan "Scan Struk".
+2. Pengguna memilih Kamera atau Galeri, lalu mengambil atau memilih foto. Pengguna dapat membatalkan di tahap ini.
+3. Sistem membaca teks pada foto dan mencari nominal total.
+4. Jika ditemukan, kolom nominal terisi. Jika tidak, tampil pesan dan pengguna mengisi nominal secara manual.
+5. Pengguna memeriksa dan mengoreksi nominal bila perlu, lalu menekan Simpan.
+
 ## 8. Keputusan final
 - Platform: Android saja.
 - Kategori default dapat ditambah pengguna sendiri.
 - Alert budget di dalam aplikasi, pada ambang 80% dan 100%.
 - Pengingat harian berupa notifikasi HP pukul 18.00, tidak dapat diatur dan tidak dapat dimatikan dari aplikasi.
 - Tidak ada PIN, biometrik, backup, atau ekspor data ke file mentah.
+- **[rev 2]** Scan struk memakai Google ML Kit Text Recognition yang berjalan di perangkat dan gratis.
+- **[rev 2]** Hasil scan wajib dikonfirmasi pengguna sebelum disimpan. Tidak ada transaksi yang tersimpan otomatis dari hasil scan.
+- **[rev 2]** Foto struk tidak diunggah dan tidak disimpan.
 
 ## 9. Risiko yang diterima
 - **R-01** Jika aplikasi di-uninstall atau HP hilang, seluruh data ikut hilang. Pengguna diberi peringatan ini saat pertama kali membuka aplikasi.
@@ -141,3 +173,6 @@ Diatur di bagian 4 (F-22 sampai F-28).
 - **R-03** Notifikasi bisa tidak muncul di sebagian merek HP yang membatasi aplikasi di latar belakang. Diuji di perangkat demo.
 - **R-04** PDF yang tersimpan di folder umum dapat dibaca aplikasi lain. Pengguna diperingatkan sebelum menyimpan.
 - **R-05** Pengingat tetap muncul setiap hari selama belum ada transaksi, termasuk hari tanpa belanja. Pengguna dapat mematikannya dari pengaturan Android.
+- **R-06** **[rev 2]** Foto struk memuat data pribadi dan kebiasaan belanja. Foto sementara dihapus setelah diproses (F-44). Risiko sisa: foto yang diambil dari kamera dapat tersimpan di folder cache sistem sebelum dihapus, dan pada beberapa HP file sementara dapat tertinggal jika aplikasi berhenti paksa.
+- **R-07** **[rev 2]** Akurasi pengenalan teks tidak 100%. Struk thermal yang pudar, foto miring, atau format struk yang tidak lazim dapat menghasilkan nominal yang salah atau tidak terbaca. Mitigasi: hasil wajib dikonfirmasi (F-41) dan jalur isi manual tetap tersedia (F-42).
+- **R-08** **[rev 2]** Model pengenalan teks ikut terbundel di APK sehingga ukuran APK bertambah. Besarnya diukur saat build.
