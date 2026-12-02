@@ -14,6 +14,7 @@ import 'features/transaksi/transaksi_controller.dart';
 import 'services/budget_service.dart';
 import 'services/notification_service.dart';
 import 'services/pdf_service.dart';
+import 'services/receipt_scanner_service.dart';
 import 'widgets/startup_splash.dart';
 
 void main() {
@@ -56,6 +57,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
         alertLogRepository: alertLogRepository,
       );
       final notificationService = NotificationService();
+      final receiptScannerService = ReceiptScannerService();
       if (!mounted) return;
       setState(() {
         _services = _AppServices(
@@ -65,6 +67,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
           alertLogRepository: alertLogRepository,
           budgetService: budgetService,
           notificationService: notificationService,
+          receiptScannerService: receiptScannerService,
           pdfService: PdfService(
             transaksiRepository: transactionRepository,
             kategoriRepository: categoryRepository,
@@ -127,7 +130,10 @@ class _AppBootstrapState extends State<AppBootstrap> {
             )..load(),
           ),
           ChangeNotifierProvider(
-            create: (_) => TransaksiController(services.transactionRepository),
+            create: (_) => TransaksiController(
+              services.transactionRepository,
+              receiptScannerService: services.receiptScannerService,
+            ),
           ),
         ],
         child: const MyApp(),
@@ -194,6 +200,7 @@ class _AppServices {
     required this.alertLogRepository,
     required this.budgetService,
     required this.notificationService,
+    required this.receiptScannerService,
     required this.pdfService,
   });
 
@@ -203,5 +210,6 @@ class _AppServices {
   final AlertLogRepository alertLogRepository;
   final BudgetService budgetService;
   final NotificationService notificationService;
+  final ReceiptScannerService receiptScannerService;
   final PdfService pdfService;
 }

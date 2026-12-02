@@ -6,8 +6,8 @@ Aplikasi Android offline untuk mencatat pemasukan dan pengeluaran, mengatur budg
 
 ## Persyaratan
 - Flutter stable dan Dart yang sesuai dengan `pubspec.yaml`.
-- Android SDK, emulator Android atau HP Android dengan API 23 ke atas.
-- Izin Android untuk menampilkan notifikasi (fitur pengingat).
+- Android SDK, emulator Android atau HP Android dengan API 24 ke atas.
+- Izin Android untuk menampilkan notifikasi (fitur pengingat) dan kamera saat memindai struk.
 
 ## Menyiapkan dan menjalankan
 
@@ -35,10 +35,17 @@ flutter test
 - `pdf`, `printing`, dan `file_picker`: pembuatan/pratinjau PDF dan pemilihan lokasi simpan.
 - `fl_chart`: grafik statistik pengeluaran.
 - `intl`: format Rupiah dan tanggal.
+- `google_mlkit_text_recognition`: pengenalan teks struk secara lokal di perangkat.
+- `image_picker`: mengambil foto struk dari kamera atau memilih gambar dari galeri.
 
-Versi paket terpasang tercatat di `pubspec.yaml` dan `pubspec.lock`. Minimum Android adalah API 23.
+### Pemindaian struk
+Fitur ini tersedia pada form jenis **Pengeluaran** melalui tombol **Scan Struk**. Pilih **Kamera** untuk memotret struk atau **Galeri** untuk memilih foto. Android dapat meminta izin kamera; jika izin ditolak, pengguna tetap dapat memakai galeri atau mengisi nominal secara manual.
+
+OCR dijalankan oleh Google ML Kit secara lokal di perangkat. Foto hanya digunakan sementara, diproses untuk mencari nominal total, lalu dihapus. Foto tidak dikirim ke server, tidak disimpan ke database, dan tidak disimpan ke galeri. Hasil scan hanya mengisi kolom nominal setelah pengguna meninjau hasil; transaksi tetap tersimpan hanya saat tombol Simpan ditekan.
+
+Versi paket terpasang tercatat di `pubspec.yaml` dan `pubspec.lock`. Minimum Android adalah API 24.
 
 ## Spesifikasi
-- `specs/requirements.md`: kebutuhan aplikasi.
-- `specs/design.md`: desain arsitektur dan database.
-- `specs/tasks.md`: status implementasi dan pengujian.
+- `specs/requirements_v2.md`: kebutuhan aplikasi revisi 2.
+- `specs/design_v2.md`: desain arsitektur dan database revisi 2.
+- `specs/tasks_v2.md`: status implementasi dan pengujian revisi 2.

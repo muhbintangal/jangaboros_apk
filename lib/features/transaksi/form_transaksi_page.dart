@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/amount_input_formatter.dart';
@@ -10,9 +11,14 @@ import '../../data/models/transaksi.dart';
 import '../../data/repositories/kategori_repository.dart';
 import '../../features/dashboard/dashboard_controller.dart';
 import '../../services/budget_service.dart';
+import '../../core/currency_format.dart';
 import '../../widgets/empty_state.dart';
 import 'transaksi_controller.dart';
 import '../kategori/form_kategori_sheet.dart';
+
+const _receiptOcrDiagnosticsEnabled = bool.fromEnvironment(
+  'RECEIPT_OCR_DIAGNOSTICS',
+);
 
 class FormTransaksiPage extends StatefulWidget {
   const FormTransaksiPage({this.initial, super.key});
@@ -33,6 +39,7 @@ class _FormTransaksiPageState extends State<FormTransaksiPage> {
   List<Kategori> _categories = [];
   bool _loading = true;
   bool _saving = false;
+  bool _scanning = false;
 
   @override
   void initState() {
@@ -97,6 +104,131 @@ class _FormTransaksiPageState extends State<FormTransaksiPage> {
     if (category != null) {
       await _loadCategories();
       if (mounted) setState(() => _kategoriId = category.id);
+    }
+  }
+
+  Future<void> _scanReceipt() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: AppSpacing.pagePadding,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.photo_camera),
+                title: const Text('Kamera'),
+                onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.photo_library),
+                title: const Text('Galeri'),
+                onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(sheetContext),
+                child: const Text('Batal'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (source == null || !mounted) return;
+
+    final controller = context.read<TransaksiController>();
+    setState(() => _scanning = true);
+    await controller.scanStruk(
+      source,
+      jenis: _jenis,
+      nominalLama: parseAmountInput(_amountController.text),
+    );
+    if (!mounted) return;
+    setState(() => _scanning = false);
+
+    if (controller.statusScan == 'tidakTerbaca') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Nominal tidak terbaca. Silakan isi manual.'),
+        ),
+      );
+      if (_receiptOcrDiagnosticsEnabled) {
+        final recognizedText = controller.teksOcrGagal?.trim();
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Teks OCR untuk diagnosis'),
+            content: SingleChildScrollView(
+              child: SelectableText(
+                recognizedText == null || recognizedText.isEmpty
+                    ? '(Tidak ada teks yang dikenali.)'
+                    : recognizedText,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Tutup'),
+              ),
+            ],
+          ),
+        );
+      }
+      return;
+    }
+    if (controller.statusScan == 'gagal') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Gagal memindai struk. Silakan isi manual.'),
+        ),
+      );
+      return;
+    }
+    if (controller.statusScan == 'dibatalkan') return;
+
+    final result = controller.nominalHasilScan;
+    if (result == null) return;
+    if (controller.nominalSiapDiisi) {
+      setState(() {
+        _amountController.text = formatAmountInput('$result');
+      });
+      return;
+    }
+    if (!controller.perluKonfirmasiGanti) return;
+
+    final oldAmount = controller.nominalKolomLama;
+    final replace = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          'Ganti nominal ${formatRupiah(oldAmount ?? 0)} dengan '
+          '${formatRupiah(result)}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Pertahankan'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Ganti'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (replace == true) {
+      controller.gantiNominal();
+      setState(() {
+        _amountController.text = formatAmountInput('$result');
+      });
+    } else {
+      controller.pertahankanNominal();
     }
   }
 
@@ -203,6 +335,23 @@ class _FormTransaksiPageState extends State<FormTransaksiPage> {
                   ),
                   validator: validateAmount,
                 ),
+                if (_jenis == 'pengeluaran') ...[
+                  const SizedBox(height: AppSpacing.fieldGap),
+                  OutlinedButton.icon(
+                    onPressed: _scanning ? null : _scanReceipt,
+                    icon: _scanning
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.camera_alt),
+                    label: Text(_scanning ? 'Memindai...' : 'Scan Struk'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.fieldGap),
                 if (_categories.isEmpty)
                   const EmptyState(

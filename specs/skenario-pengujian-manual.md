@@ -352,10 +352,10 @@ Dokumen ini berisi skenario uji fungsional untuk aplikasi Android JanganBoros. J
 
 1. Dari Dashboard, mulai pencatatan dan hitung ketukan hingga transaksi tersimpan.
 2. Ukur waktu dari menekan Simpan sampai transaksi selesai disimpan.
-3. Uji aplikasi pada Android 6.0/API 23 atau perangkat yang sesuai bila tersedia.
+3. Uji aplikasi pada Android 7.0/API 24 atau perangkat yang sesuai bila tersedia.
 4. Ulangi uji startup dan pencatatan pada Samsung A26 5G.
 
-**Hasil yang diharapkan:** Alur pencatatan selesai maksimal 3 ketukan sebagaimana didefinisikan spesifikasi; penyimpanan kurang dari 0,5 detik pada perangkat uji; aplikasi dapat dibuka dan digunakan pada Android API 23+. Catat tipe perangkat, versi Android, waktu ukur, dan hasil karena kinerja bergantung perangkat.
+**Hasil yang diharapkan:** Alur pencatatan selesai maksimal 3 ketukan sebagaimana didefinisikan spesifikasi; penyimpanan kurang dari 0,5 detik pada perangkat uji; aplikasi dapat dibuka dan digunakan pada Android API 24+. Catat tipe perangkat, versi Android, waktu ukur, dan hasil karena kinerja bergantung perangkat.
 
 **Hasil:** __________  **Perangkat/versi Android:** ______________________
 **Waktu simpan:** __________  **Catatan:** _______________________________

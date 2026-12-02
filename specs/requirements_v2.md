@@ -103,7 +103,7 @@ Tidak termasuk:
 
 ## 5. Kebutuhan nonfungsional
 - **NF-01** Input transaksi manual dapat diselesaikan dalam maksimal 3 ketukan dari dashboard. **[rev 2]** Jalur scan struk dikecualikan dari batas ini.
-- **NF-02** Berjalan di Android 6.0 (API 23) ke atas. Versi paket harus dicek kompatibilitasnya sebelum dipasang.
+- **NF-02** Berjalan di Android 7.0 (API 24) ke atas. Versi paket harus dicek kompatibilitasnya sebelum dipasang.
 - **NF-03** Database dienkripsi. Kunci disimpan di Android Keystore melalui `flutter_secure_storage`.
 - **NF-04** Membuka aplikasi dan menyimpan transaksi selesai dalam kurang dari 0,5 detik pada perangkat uji. Diukur dengan stopwatch di perangkat uji yang dipilih.
 - **NF-05** Mendukung mode terang dan gelap, dengan kontras teks minimal 4,5:1 untuk teks normal.

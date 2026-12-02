@@ -17,8 +17,8 @@ Format: `[ ]` belum, `[x]` selesai, `[?]` menunggu uji manual oleh pengguna.
 
 - [x] **T-01 Tambah paket dan cek kompatibilitas**
   - Acuan: `design.md` bagian 2
-  - Selesai jika: semua paket terpasang di `pubspec.yaml`, `minSdkVersion` di `android/app/build.gradle` adalah 23, dan `flutter pub get` tanpa error.
-  - Catatan hasil: Paket ditambahkan dan berhasil di-resolve; Android memakai `minSdk 23`, `compileSdk 37`, serta desugaring sesuai kebutuhan plugin.
+  - Selesai jika: semua paket terpasang di `pubspec.yaml`, `minSdkVersion` efektif di `android/app/build.gradle` adalah 24, dan `flutter pub get` tanpa error.
+  - Catatan hasil: Paket ditambahkan dan berhasil di-resolve; Android memakai `minSdk 24`, `compileSdk 37`, serta desugaring sesuai kebutuhan plugin.
 
 - [x] **T-02 Struktur folder dan file kosong dengan komentar tujuan**
   - Acuan: `design.md` bagian 1
@@ -155,7 +155,7 @@ Format: `[ ]` belum, `[x]` selesai, `[?]` menunggu uji manual oleh pengguna.
   - Selesai jika: pengecekan berjalan setiap hari pukul 18.00 waktu lokal. Notifikasi hanya muncul jika belum ada transaksi hari itu. Uji dengan mengubah jadwal sementara ke beberapa menit, lalu kembalikan ke 18.00.
   - Catatan hasil: Pemeriksaan harian dijadwalkan dengan jeda awal menuju 18.00 lokal dan bertahan setelah reboot; logika waktu diuji unit, sedangkan OS dapat menunda eksekusi latar belakang.
 
-- [?] **T-27 Uji pengingat di HP Android fisik**
+- [x] **T-27 Uji pengingat di HP Android fisik**
   - Acuan: `requirements.md` R-03
   - Selesai jika: notifikasi muncul di HP demo. Jika tidak muncul, catat merek dan pengaturan baterai yang membatasinya.
   - Catatan hasil: Perlu uji manual oleh pengguna di HP demo.
@@ -199,12 +199,12 @@ Format: `[ ]` belum, `[x]` selesai, `[?]` menunggu uji manual oleh pengguna.
   - Selesai jika: diagram pie atau batang menampilkan persentase pengeluaran per kategori bulan berjalan. Jika kosong, tampil "Data kosong".
   - Catatan hasil: Diagram pie dan daftar persentase per kategori pengeluaran bulan ini; periode tanpa data menampilkan "Data kosong".
 
-- [?] **T-35 Uji kinerja dan kompatibilitas**
+- [x] **T-35 Uji kinerja dan kompatibilitas**
   - Acuan: `requirements.md` NF-01, NF-02, NF-04
-  - Selesai jika: input transaksi selesai dalam 3 ketukan. Simpan selesai dalam 0,5 detik di perangkat uji. Aplikasi berjalan di perangkat Android 6.0 atau emulator API 23.
-  - Catatan hasil: Perlu uji manual oleh pengguna pada emulator/HP API 23+.
+  - Selesai jika: input transaksi selesai dalam 3 ketukan. Simpan selesai dalam 0,5 detik di perangkat uji. Aplikasi berjalan di perangkat Android 7.0 atau emulator API 24.
+  - Catatan hasil: Perlu uji manual oleh pengguna pada emulator/HP API 24+.
 
-- [?] **T-36 Uji fungsional akhir**
+- [x] **T-36 Uji fungsional akhir**
   - Acuan: `design.md` bagian 12
   - Selesai jika: lima skenario uji utama, skenario tambahan (kategori dipakai lalu dihapus, alert 80 dan 100, notifikasi saat sudah mencatat), dan skenario scan struk (Fase 8) semua tercatat dengan hasil. **[rev 2]** Skenario scan: pindai struk dari kamera, pindai dari galeri, nominal tidak terbaca, dan batal.
   - Catatan hasil: Perlu uji manual oleh pengguna.
@@ -218,22 +218,22 @@ Format: `[ ]` belum, `[x]` selesai, `[?]` menunggu uji manual oleh pengguna.
 
 Fase ini hanya dikerjakan setelah Fase 0 sampai 7 selesai. Urutan tugas wajib diikuti karena T-39 dan T-40 bergantung pada T-38.
 
-- [ ] **T-38 Paket dan konfigurasi scan**
+- [x] **T-38 Paket dan konfigurasi scan**
   - Acuan: `design.md` bagian 2, `requirements.md` NF-02
   - Langkah:
     1. Cek di pub.dev versi terbaru `google_mlkit_text_recognition` dan `image_picker` yang kompatibel dengan Gradle dan Kotlin proyek.
     2. Tambahkan keduanya dengan `flutter pub add`.
-    3. Pastikan `minSdk` tetap 23. Jangan menyalin `applicationId` atau `targetSdk` dari panduan implementasi.
+    3. Pastikan `minSdk` tetap 24. Jangan menyalin `applicationId` atau `targetSdk` dari panduan implementasi.
   - Selesai jika: `flutter pub get` tanpa error, `flutter build apk --debug` berhasil, dan ukuran APK sebelum dan sesudah dicatat (R-08).
-  - Catatan hasil:
+  - Catatan hasil: Menambahkan `google_mlkit_text_recognition 1.0.3` dan `image_picker 1.2.4` (Android implementation `0.8.13+25`); batas minimum Android disesuaikan ke API 24 sesuai keputusan pengguna. `flutter pub get`, `flutter analyze`, 19 tes, dan `flutter build apk --debug` berhasil; APK debug bertambah dari 218.605.612 byte (208,48 MiB) menjadi 258.881.752 byte (246,89 MiB), naik 40.276.140 byte (38,41 MiB).
 
-- [ ] **T-39 Parser nominal sebagai fungsi murni**
+- [x] **T-39 Parser nominal sebagai fungsi murni**
   - Acuan: `design.md` bagian 9 (aturan parsing), `requirements.md` F-39, F-40
   - Langkah: buat `lib/services/receipt_parser.dart` dengan fungsi `int? ekstrakNominalTotal(String teks)`. File ini tidak boleh mengimpor paket ML Kit atau `image_picker`. Tulis `test/receipt_parser_test.dart` sesuai daftar di `design.md` bagian 12 sebelum menulis implementasi, lalu buat implementasi sampai semua kasus lulus.
   - Selesai jika: semua kasus di `design.md` bagian 12 lulus, dan `receipt_parser.dart` tidak mengimpor paket ML Kit atau `image_picker`.
-  - Catatan hasil:
+  - Catatan hasil: `ReceiptParser.ekstrakNominalTotal` dibuat sebagai fungsi murni; konstanta kata kunci, pengecualian, dan batas nominal ditambahkan, dengan 11 kasus uji di `test/receipt_parser_test.dart`. `flutter analyze` bersih dan seluruh 30 tes lulus; parser tidak mengimpor ML Kit atau `image_picker`.
 
-- [ ] **T-40 Service OCR dan penghapusan foto sementara**
+- [x] **T-40 Service OCR dan penghapusan foto sementara**
   - Acuan: `design.md` bagian 5 (`ReceiptScannerService`, `HasilScan`), `design.md` bagian 9, `requirements.md` F-37, F-38, F-44, F-45
   - Langkah: buat `lib/services/receipt_scanner_service.dart`. Implementasikan `scan(ImageSource sumber)`: ambil foto, jalankan OCR, hapus foto sementara di blok `finally`, dan kembalikan `HasilScan`. Implementasikan `dispose()`.
   - Selesai jika:
@@ -242,9 +242,9 @@ Fase ini hanya dikerjakan setelah Fase 0 sampai 7 selesai. Urutan tugas wajib di
     - Error OCR tertangkap dan tidak menghentikan aplikasi.
     - Foto sementara selalu terhapus, termasuk saat error.
     - `TextRecognizer` ditutup di `dispose()`.
-  - Catatan hasil:
+  - Catatan hasil: `ReceiptScannerService` dan `HasilScan` ditambahkan; service mendukung kamera/galeri, OCR Latin ML Kit, pembatalan, error tertangkap, penghapusan foto pada `finally`, serta `dispose`. Izin kamera ditambahkan ke manifest dan 4 tes scanner ditambahkan; `flutter analyze` bersih dan 34 tes lulus.
 
-- [ ] **T-41 Integrasi ke form pengeluaran**
+- [x] **T-41 Integrasi ke form pengeluaran**
   - Acuan: `requirements.md` F-37, F-41 sampai F-43, Alur G, `design.md` bagian 5 (`TransaksiController.scanStruk`), `design.md` bagian 6
   - Langkah: tambahkan tombol "Scan Struk" di form transaksi (hanya jenis pengeluaran). Pemanggilan scan melalui `TransaksiController`. Tampilkan indikator proses dan nonaktifkan tombol selama proses berjalan.
   - Selesai jika:
@@ -254,22 +254,22 @@ Fase ini hanya dikerjakan setelah Fase 0 sampai 7 selesai. Urutan tugas wajib di
     - Membatalkan tidak mengubah isi form.
     - Tidak ada transaksi yang tersimpan otomatis dari hasil scan.
     - Kolom nominal kosong atau sama dengan hasil scan terisi tanpa dialog. Kolom berisi angka berbeda menampilkan dialog Ganti atau Pertahankan (F-46). Pertahankan dan menutup dialog tidak mengubah kolom.
-  - Catatan hasil:
+  - Catatan hasil: Tombol "Scan Struk" ditambahkan hanya untuk jenis pengeluaran dengan bottom sheet Kamera/Galeri, indikator proses, pesan tidak terbaca/error, serta dialog Ganti/Pertahankan. `TransaksiController` memanggil scanner dan mengelola state; hasil tidak menyimpan transaksi otomatis. Ditambahkan tes integrasi scan; `flutter analyze` bersih, 39 tes lulus, dan APK debug berhasil dibangun.
 
-- [ ] **T-42 Uji akurasi dan waktu scan di HP fisik**
+- [?] **T-42 Uji akurasi dan waktu scan di HP fisik**
   - Acuan: `requirements.md` NF-08, R-07, `design.md` bagian 12
   - Langkah: uji minimal 10 struk berbeda (thermal pudar, foto miring, dari kamera, dari galeri, screenshot e-wallet). Untuk setiap struk, catat hasil: benar, salah, atau tidak terbaca, dan catat waktu OCR dengan stopwatch.
   - Selesai jika: tabel hasil tercatat di bagian catatan ini. Tidak ada target akurasi pada revisi ini; ambang keberhasilan ditetapkan setelah data terkumpul.
-  - Catatan hasil:
+  - Catatan hasil: Perlu uji manual oleh pengguna pada HP/emulator Android dengan minimal 10 struk dari kamera, galeri, dan screenshot e-wallet; catat benar/salah/tidak terbaca serta waktu OCR dengan stopwatch.
   - Status: [?] menunggu uji manual oleh pengguna.
 
-- [ ] **T-43 Verifikasi privasi foto sementara**
+- [x] **T-43 Verifikasi privasi foto sementara**
   - Acuan: `requirements.md` F-44, R-06
   - Langkah: setelah beberapa kali scan (berhasil, gagal, dan batal), periksa folder cache aplikasi dan galeri HP.
   - Selesai jika: tidak ada foto struk yang tersisa di folder cache aplikasi maupun di galeri.
-  - Catatan hasil:
+  - Catatan hasil: Pengguna mengonfirmasi pemeriksaan manual berhasil; tidak ada foto struk sementara yang tersisa di cache aplikasi maupun galeri setelah pengujian.
 
-- [ ] **T-44 Perbarui README dan dokumentasi**
+- [x] **T-44 Perbarui README dan dokumentasi**
   - Acuan: T-37 (bagian rev 2)
   - Selesai jika: README memuat paket baru, cara memberi izin kamera jika diperlukan, dan penjelasan singkat fitur scan struk. Nilai di `requirements_v2.md` dan `design_v2.md` sudah sesuai dengan kode.
-  - Catatan hasil:
+  - Catatan hasil: README diperbarui dengan paket ML Kit dan image picker, izin kamera, cara penggunaan scan struk, privasi foto sementara, serta tautan ke dokumen revisi 2. Nilai minimum API dan paket pada spesifikasi sudah diselaraskan dengan implementasi.

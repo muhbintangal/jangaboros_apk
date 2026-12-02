@@ -94,7 +94,7 @@ Aturan folder:
 | **[rev 2]** `google_mlkit_text_recognition` | Pengenalan teks pada foto struk, berjalan di perangkat |
 | **[rev 2]** `image_picker` | Mengambil foto dari kamera atau memilih dari galeri |
 
-Versi dipilih saat `flutter pub add`. Sebelum dipasang, cek di pub.dev bahwa paket mendukung Android minSdk 23 dan kompatibel dengan Gradle serta Kotlin proyek. **[rev 2]** Versi yang tercantum di panduan implementasi bersifat contoh dan wajib dicek ulang.
+Versi dipilih saat `flutter pub add`. Sebelum dipasang, cek di pub.dev bahwa paket mendukung Android minSdk 24 dan kompatibel dengan Gradle serta Kotlin proyek. **[rev 2]** Versi yang tercantum di panduan implementasi bersifat contoh dan wajib dicek ulang.
 
 ## 3. Skema database
 
@@ -281,7 +281,9 @@ pengguna menekan "Scan Struk" di form pengeluaran:
     pilih sumber: Kamera | Galeri
     jika dibatalkan: selesai, form tidak berubah
     foto disimpan sementara di folder cache aplikasi
-    teks = OCR(foto) menggunakan TextRecognizer (Latin)
+    hasil OCR foto menggunakan TextRecognizer (Latin)
+    susun baris teks berdasarkan posisi visual: atas ke bawah, lalu kiri ke kanan
+    teks = baris tersusun yang dipisahkan dengan newline
     hapus foto sementara (selalu, di blok finally, baik berhasil maupun gagal)
     jika OCR error: tampilkan "Gagal memindai struk. Silakan isi manual."
     nominal = ReceiptParser.ekstrakNominalTotal(teks)
@@ -301,7 +303,8 @@ pengguna menekan "Scan Struk" di form pengeluaran:
 1. Ubah teks menjadi huruf besar dan pecah per baris.
 2. Baris kandidat adalah baris yang memuat salah satu kata kunci total dan tidak memuat kata pengecualian.
 3. Dalam setiap baris kandidat, cari angka dengan dua pola, dengan urutan berikut:
-   - Pola ribuan: `\d{1,3}(?:[.,]\d{3})+`. Contoh cocok: `25.000`, `1.250.000`.
+   - Pola ribuan standar: `\d{1,3}(?:[.,]\d{3})+`. Contoh cocok: `25.000`, `1.250.000`.
+   - **[rev 2]** Untuk toleransi OCR struk thermal, pola ribuan juga menerima spasi di sekitar pemisah atau spasi sebagai pemisah kelompok tiga digit. Contoh: `339 . 900`, `339 900`, `1.250 . 000`. Spasi dan pemisah ribuan dibuang sebelum dikonversi.
    - Pola polos: `(?<!\d)\d{4,9}(?!\d)`. Dipakai hanya jika pola ribuan tidak cocok. Contoh: `25000`.
    - Bagian desimal seperti `,00` tidak ikut dicocokkan karena pola ribuan berhenti sebelum koma desimal. Angka dengan desimal dua digit seperti `25,50` tidak dicocokkan sama sekali, sehingga dilewati.
    - Pemisah `.` dan `,` pada pola ribuan dihapus sebelum dikonversi ke `int`.
@@ -311,6 +314,10 @@ pengguna menekan "Scan Struk" di form pengeluaran:
 7. Kata TUNAI tidak dipakai sebagai kata kunci.
 
 Catatan: aturan ini menggantikan pendekatan pada panduan implementasi yang (a) mengambil kecocokan pertama, (b) menghapus semua pemisah termasuk bagian desimal, dan (c) memakai pola polos yang terlalu longgar.
+
+ML Kit dapat mengembalikan teks per blok/kolom sehingga label `TOTAL` dan nominal di sebelah kanannya berjauhan dalam `RecognizedText.text`. Sebelum parsing, service meratakan baris dari semua blok lalu mengurutkannya berdasarkan titik tengah vertikal dan posisi horizontal. Ini menjaga label dan nominal yang berada pada baris visual sama tetap berdekatan.
+
+Untuk APK diagnostik sementara, `RECEIPT_OCR_DIAGNOSTICS=true` dapat diaktifkan saat build. Jika nominal tidak ditemukan, aplikasi tetap menampilkan pesan sesuai F-42 lalu menampilkan teks OCR tersusun dalam dialog yang dapat dipilih. Teks hanya ditampilkan sementara di perangkat, tidak disimpan atau dikirim; jangan aktifkan pada rilis umum.
 
 ## 10. Navigasi
 

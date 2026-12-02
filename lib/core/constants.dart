@@ -5,6 +5,24 @@ const int budgetWarningPercent = 80;
 const int budgetExceededPercent = 100;
 const int categoryNameMaxLength = 20;
 const int transactionNoteMaxLength = 200;
+const List<String> receiptTotalKeywords = [
+  'GRAND TOTAL',
+  'TOTAL BAYAR',
+  'TOTAL BELANJA',
+  'TOTAL',
+  'JUMLAH',
+  'TAGIHAN',
+];
+const List<String> receiptExcludedKeywords = [
+  'SUBTOTAL',
+  'SUB TOTAL',
+  'TOTAL ITEM',
+  'TOTAL QTY',
+  'TOTAL HEMAT',
+];
+const int receiptContinuationLineLimit = 2;
+const int receiptMinimumAmount = 1;
+const int receiptMaximumAmount = 999999999;
 
 const List<String> categoryIcons = [
   'restaurant',
