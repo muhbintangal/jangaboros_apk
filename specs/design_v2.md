@@ -9,6 +9,7 @@ Dokumen ini menjelaskan struktur folder, skema database, daftar kelas, dan navig
 - Revisi 4: fallback parsing generik untuk nominal pengeluaran Rupiah bertanda minus pada screenshot digital tanpa label total.
 - Revisi 5: penggunaan logo resmi pada splash screen.
 - Revisi 6: latar splash screen diubah menjadi putih polos agar serasi dengan logo.
+- Revisi 7: logo yang sama dijadikan ikon launcher Android dengan padding aman dan adaptive icon.
 
 ## 1. Struktur folder
 
@@ -329,6 +330,8 @@ Untuk APK diagnostik sementara, `RECEIPT_OCR_DIAGNOSTICS=true` dapat diaktifkan 
 Navigasi bawah dengan empat tab: Dashboard, Riwayat, Laporan, Pengaturan. Tombol (+) mengapung di atas navigasi bawah pada dashboard dan riwayat.
 
 Saat database lokal sedang disiapkan ketika aplikasi dibuka, tampilkan logo `assets/images/janganboros_logo_v6.png` dan tagline "Catat. Kelola. Hemat." pada latar putih polos agar menyatu dengan tampilan logo. Splash screen tidak menambahkan waktu tunggu buatan; setelah inisialisasi selesai, aplikasi langsung menampilkan halaman utama.
+
+Ikon launcher Android menggunakan logo yang sama pada kanvas persegi putih. Ukuran raster tersedia untuk tiap density Android; Android 8 ke atas memakai adaptive icon dengan logo diperkecil di zona aman agar tidak terpotong oleh mask launcher.
 
 | Halaman | Isi | Aksi |
 |---|---|---|

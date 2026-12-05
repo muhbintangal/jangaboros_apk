@@ -295,3 +295,8 @@ Fase ini hanya dikerjakan setelah Fase 0 sampai 7 selesai. Urutan tugas wajib di
   - Acuan: permintaan pengguna 2026-12-05, `design_v2.md` bagian 10
   - Selesai jika: logo pengguna tampil di splash screen, tagline dan indikator proses tetap ada, serta kontras logo baik.
   - Catatan hasil: Logo transparan ditambahkan sebagai asset Flutter pada splash screen. Latar disamakan menjadi putih polos sesuai permintaan pengguna; uji widget memverifikasi latar dan asset logo.
+
+- [x] **T-49 Ganti ikon aplikasi dengan logo**
+  - Acuan: permintaan pengguna 2026-12-05, `design_v2.md` bagian 10
+  - Selesai jika: ikon Android memakai logo pengguna pada semua density, ikon adaptive tidak terpotong, dan APK release berhasil dibuat.
+  - Catatan hasil: Ikon persegi untuk density Android dan adaptive icon dibuat dari logo yang sama dengan padding aman. Build release berhasil tanpa menambah dependensi.
