@@ -7,6 +7,8 @@ Dokumen ini menjelaskan struktur folder, skema database, daftar kelas, dan navig
 - Revisi 2: penambahan scan struk (parser nominal, service OCR, integrasi form pengeluaran). Bagian yang berubah atau baru diberi tanda **[rev 2]**. Skema database tidak berubah.
 - Revisi 3: penyesuaian bahasa visual aplikasi berdasarkan referensi pengguna; tidak mengubah struktur atau perilaku layar.
 - Revisi 4: fallback parsing generik untuk nominal pengeluaran Rupiah bertanda minus pada screenshot digital tanpa label total.
+- Revisi 5: penggunaan logo resmi pada splash screen.
+- Revisi 6: latar splash screen diubah menjadi putih polos agar serasi dengan logo.
 
 ## 1. Struktur folder
 
@@ -326,7 +328,7 @@ Untuk APK diagnostik sementara, `RECEIPT_OCR_DIAGNOSTICS=true` dapat diaktifkan 
 
 Navigasi bawah dengan empat tab: Dashboard, Riwayat, Laporan, Pengaturan. Tombol (+) mengapung di atas navigasi bawah pada dashboard dan riwayat.
 
-Saat database lokal sedang disiapkan ketika aplikasi dibuka, tampilkan splash screen dengan judul "JanganBoros" dan tagline "Catat. Kelola. Hemat.". Splash screen tidak menambahkan waktu tunggu buatan; setelah inisialisasi selesai, aplikasi langsung menampilkan halaman utama.
+Saat database lokal sedang disiapkan ketika aplikasi dibuka, tampilkan logo `assets/images/janganboros_logo_v6.png` dan tagline "Catat. Kelola. Hemat." pada latar putih polos agar menyatu dengan tampilan logo. Splash screen tidak menambahkan waktu tunggu buatan; setelah inisialisasi selesai, aplikasi langsung menampilkan halaman utama.
 
 | Halaman | Isi | Aksi |
 |---|---|---|

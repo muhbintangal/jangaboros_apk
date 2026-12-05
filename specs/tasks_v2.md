@@ -290,3 +290,8 @@ Fase ini hanya dikerjakan setelah Fase 0 sampai 7 selesai. Urutan tugas wajib di
   - Acuan: `requirements_v2.md` F-39 sampai F-42; `design_v2.md` bagian 9
   - Selesai jika: tanpa kata kunci total, satu nominal pengeluaran dengan tanda minus dan `Rp` dapat dibaca; ID, tanggal, nomor kartu, atau beberapa nominal ambigu tidak menjadi hasil; nilai total berlabel tetap diprioritaskan.
   - Catatan hasil: Parser menambahkan fallback generik nominal Rupiah negatif dan menolak kandidat ambigu. Ditambahkan tes parser, dokumentasi README/spesifikasi diperbarui, serta `flutter analyze` dan 46 tes lulus; menunggu uji pengguna pada screenshot e-wallet di HP.
+
+- [x] **T-48 Tambahkan logo ke splash screen**
+  - Acuan: permintaan pengguna 2026-12-05, `design_v2.md` bagian 10
+  - Selesai jika: logo pengguna tampil di splash screen, tagline dan indikator proses tetap ada, serta kontras logo baik.
+  - Catatan hasil: Logo transparan ditambahkan sebagai asset Flutter pada splash screen. Latar disamakan menjadi putih polos sesuai permintaan pengguna; uji widget memverifikasi latar dan asset logo.

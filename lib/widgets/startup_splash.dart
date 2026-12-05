@@ -9,38 +9,20 @@ class StartupSplash extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
+      backgroundColor: Colors.white,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                child: SizedBox(
-                  width: 88,
-                  height: 88,
-                  child: Icon(
-                    Icons.account_balance_wallet_rounded,
-                    size: 44,
-                    color: colorScheme.onPrimaryContainer,
-                  ),
-                ),
+              Image.asset(
+                'assets/images/janganboros_logo_v6.png',
+                width: 304,
+                height: 212,
+                fit: BoxFit.contain,
               ),
               const SizedBox(height: 24),
-              Text(
-                'JanganBoros',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.primary,
-                ),
-              ),
-              const SizedBox(height: 8),
               Text(
                 'Catat. Kelola. Hemat.',
                 textAlign: TextAlign.center,

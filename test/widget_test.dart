@@ -24,7 +24,13 @@ void main() {
   testWidgets('shows the branded startup splash', (WidgetTester tester) async {
     await tester.pumpWidget(const MaterialApp(home: StartupSplash()));
 
-    expect(find.text('JanganBoros'), findsOneWidget);
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+    expect(scaffold.backgroundColor, Colors.white);
+    final logo = tester.widget<Image>(find.byType(Image));
+    expect(
+      (logo.image as AssetImage).assetName,
+      'assets/images/janganboros_logo_v6.png',
+    );
     expect(find.text('Catat. Kelola. Hemat.'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
