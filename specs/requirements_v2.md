@@ -3,6 +3,7 @@
 **Riwayat revisi**
 - Revisi 1: versi awal (catat transaksi, kategori, budget, alert, pengingat, riwayat, laporan PDF, statistik).
 - Revisi 2: penambahan scan struk belanja dengan Google ML Kit Text Recognition. Bagian yang berubah atau baru diberi tanda **[rev 2]**.
+- Revisi 3: fallback generik untuk satu nominal pengeluaran Rupiah bertanda minus pada screenshot digital tanpa label total.
 
 ## 1. Tujuan
 Aplikasi Android untuk mencatat pemasukan dan pengeluaran harian, mengatur budget bulanan, mengekspor laporan keuangan ke PDF, dan mengisi nominal pengeluaran dari foto struk. Data hanya disimpan di HP pengguna.
@@ -92,8 +93,8 @@ Tidak termasuk:
 ### Scan struk **[rev 2]**
 - **F-37** Di form transaksi dengan jenis Pengeluaran, pengguna dapat memindai struk dengan memilih sumber Kamera atau Galeri. Tombol scan tidak tampil untuk jenis Pemasukan.
 - **F-38** Pengenalan teks berjalan di perangkat dan tidak memerlukan internet. Foto tidak dikirim ke server mana pun.
-- **F-39** Nominal total diambil dari baris yang memuat kata kunci total: TOTAL, TOTAL BAYAR, GRAND TOTAL, TOTAL BELANJA, JUMLAH, atau TAGIHAN. Baris yang memuat SUBTOTAL, SUB TOTAL, TOTAL ITEM, TOTAL QTY, atau TOTAL HEMAT diabaikan. Kata TUNAI tidak dipakai karena nilainya dapat mencakup uang kembalian.
-- **F-40** Jika ada lebih dari satu nominal kandidat, nominal terbesar yang dipilih.
+- **F-39** Nominal total diambil dari baris yang memuat kata kunci total: TOTAL, TOTAL BAYAR, GRAND TOTAL, TOTAL BELANJA, JUMLAH, atau TAGIHAN. Baris yang memuat SUBTOTAL, SUB TOTAL, TOTAL ITEM, TOTAL QTY, atau TOTAL HEMAT diabaikan. Kata TUNAI tidak dipakai karena nilainya dapat mencakup uang kembalian. Jika tidak ada kandidat dari kata kunci tersebut, scan boleh memakai satu nominal pengeluaran yang ditulis eksplisit dengan tanda minus tepat sebelum mata uang Rupiah, misalnya `-Rp9.000`. Angka tanpa penanda mata uang dan angka lain seperti ID transaksi, tanggal, atau nomor kartu tidak dipakai sebagai fallback. Jika ada lebih dari satu nominal pengeluaran eksplisit, hasil dianggap ambigu dan tidak dibaca.
+- **F-40** Jika ada lebih dari satu nominal kandidat dari baris kata kunci total, nominal terbesar yang dipilih. Fallback nominal Rupiah bertanda minus hanya dipakai jika menghasilkan tepat satu nilai kandidat yang valid.
 - **F-41** Hasil scan hanya mengisi kolom nominal. Transaksi belum tersimpan sampai pengguna menekan Simpan. Pengguna dapat mengubah nominal hasil scan.
 - **F-42** Jika nominal tidak ditemukan atau gagal dibaca, form tetap terbuka dan menampilkan pesan "Nominal tidak terbaca. Silakan isi manual." Jika proses gagal karena error, pesan yang tampil adalah "Gagal memindai struk. Silakan isi manual."
 - **F-43** Pengguna dapat membatalkan scan. Isi form tidak berubah jika scan dibatalkan.

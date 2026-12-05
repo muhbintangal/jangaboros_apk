@@ -9,6 +9,7 @@ import '../../data/models/transaksi.dart';
 import '../../data/repositories/kategori_repository.dart';
 import '../../data/repositories/transaksi_repository.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/gradient_card.dart';
 
 class StatistikPage extends StatelessWidget {
   const StatistikPage({super.key});
@@ -58,7 +59,7 @@ class StatistikPage extends StatelessWidget {
               return ListView(
                 padding: AppSpacing.pagePadding,
                 children: [
-                  Card(
+                  GradientCard(
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.cardPadding),
                       child: SizedBox(
@@ -96,7 +97,7 @@ class StatistikPage extends StatelessWidget {
                   ...entries.map((entry) {
                     final category = categories[entry.key];
                     final percent = entry.value * 100 / total;
-                    return Card(
+                    return GradientCard(
                       child: ListTile(
                         leading: Icon(
                           categoryIconData[category?.ikon] ?? Icons.category,

@@ -11,6 +11,7 @@ import '../../data/repositories/transaksi_repository.dart';
 import '../../services/pdf_service.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/gradient_card.dart';
 
 class LaporanPage extends StatefulWidget {
   const LaporanPage({
@@ -126,7 +127,7 @@ class _LaporanPageState extends State<LaporanPage> {
       return ListView(
         padding: AppSpacing.pagePadding,
         children: [
-          Card(
+          GradientCard(
             child: ListTile(
               leading: const Icon(Icons.calendar_month),
               title: const Text('Periode laporan'),
@@ -172,7 +173,7 @@ class _LaporanPageState extends State<LaporanPage> {
                       transactions
                           .take(_visibleTransactionLimit)
                           .map<Widget>(
-                            (transaction) => Card(
+                            (transaction) => GradientCard(
                               child: ListTile(
                                 title: Text(
                                   names[transaction.kategoriId] ?? 'Kategori',
@@ -209,7 +210,7 @@ class _ReportLine extends StatelessWidget {
   final int amount;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => GradientCard(
     child: ListTile(title: Text(label), trailing: Text(formatRupiah(amount))),
   );
 }

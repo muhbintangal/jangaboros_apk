@@ -5,6 +5,8 @@ Dokumen ini menjelaskan struktur folder, skema database, daftar kelas, dan navig
 **Riwayat revisi**
 - Revisi 1: versi awal.
 - Revisi 2: penambahan scan struk (parser nominal, service OCR, integrasi form pengeluaran). Bagian yang berubah atau baru diberi tanda **[rev 2]**. Skema database tidak berubah.
+- Revisi 3: penyesuaian bahasa visual aplikasi berdasarkan referensi pengguna; tidak mengubah struktur atau perilaku layar.
+- Revisi 4: fallback parsing generik untuk nominal pengeluaran Rupiah bertanda minus pada screenshot digital tanpa label total.
 
 ## 1. Struktur folder
 
@@ -98,7 +100,7 @@ Versi dipilih saat `flutter pub add`. Sebelum dipasang, cek di pub.dev bahwa pak
 
 ## 3. Skema database
 
-Database bernama `keuangan.db`, dienkripsi dengan kunci dari `key_store.dart`. **[rev 2]** Tidak ada perubahan skema pada revisi ini. Foto struk tidak disimpan di tabel mana pun.
+Database bernama `keuangan.db`, dienkripsi dengan kunci dari `key_store.dart`. Backup Android untuk data aplikasi dinonaktifkan agar database terenkripsi tidak dipulihkan tanpa kunci Android Keystore yang cocok. **[rev 2]** Tidak ada perubahan skema pada revisi ini. Foto struk tidak disimpan di tabel mana pun.
 
 ```sql
 PRAGMA foreign_keys = ON;
@@ -312,6 +314,7 @@ pengguna menekan "Scan Struk" di form pengeluaran:
 5. Kumpulkan semua kandidat nominal, lalu pilih yang terbesar.
 6. Nilai di luar rentang 1 sampai 999.999.999 diabaikan.
 7. Kata TUNAI tidak dipakai sebagai kata kunci.
+8. Jika tidak ada nominal valid dari baris kata kunci total, cari nominal pengeluaran eksplisit dengan tanda minus tepat sebelum `Rp`, misalnya `-Rp9.000`. Hanya gunakan fallback ini jika tepat satu nilai unik berada dalam rentang yang diterima; beberapa kandidat berarti ambigu dan hasilnya null. Jangan mengambil angka tanpa penanda Rupiah, seperti ID transaksi, tanggal, atau nomor kartu.
 
 Catatan: aturan ini menggantikan pendekatan pada panduan implementasi yang (a) mengambil kecocokan pertama, (b) menghapus semua pemisah termasuk bagian desimal, dan (c) memakai pola polos yang terlalu longgar.
 
@@ -338,6 +341,7 @@ Saat database lokal sedang disiapkan ketika aplikasi dibuka, tampilkan splash sc
 
 ## 11. Tampilan dan aksesibilitas
 - Tema terang dan gelap mengikuti pengaturan sistem.
+- **[rev 3]** Gaya visual memakai palet mint lembut dan hijau-teal, latar dan kartu bergradien halus, sudut komponen membulat, bayangan lembut, dan aksen kontras. Tema diterapkan tanpa mengubah struktur, urutan, atau perilaku layar.
 - Progress bar budget: hijau di bawah 80%, kuning 80% sampai 99%, merah di 100% ke atas.
 - Ukuran teks memakai skala font sistem, dibatasi 1,3.
 - Target sentuh minimal 48 dp.

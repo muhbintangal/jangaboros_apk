@@ -11,6 +11,7 @@ import '../../features/dashboard/dashboard_controller.dart';
 import '../../features/transaksi/form_transaksi_page.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/gradient_card.dart';
 import 'filter_sheet.dart';
 
 class RiwayatPage extends StatefulWidget {
@@ -207,7 +208,7 @@ class _RiwayatPageState extends State<RiwayatPage> {
                   itemCount: transactions.length,
                   itemBuilder: (context, index) {
                     final transaction = transactions[index];
-                    return Card(
+                    return GradientCard(
                       child: ListTile(
                         onTap: () => _edit(transaction),
                         title: Text(

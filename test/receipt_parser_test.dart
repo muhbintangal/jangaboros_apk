@@ -13,6 +13,42 @@ void main() {
       expect(parser.ekstrakNominalTotal('TOTAL RP 339.900'), 339900);
     });
 
+    test(
+      'parses one explicit negative Rupiah amount without a total label',
+      () {
+        const text = '''
+RINCIAN TRANSAKSI
+LAPAU NASI
+-Rp9.000
+ID TRANSAKSI ABC123456
+DARI KANTONG UTAMA
+SUMBER DANA 1234567890
+TANGGAL DAN WAKTU 4 DESEMBER 2026, 15.10
+BIAYA GRATIS
+PAN MERCHANT 1234567890123456
+PAN PELANGGAN 9876543210987654
+''';
+
+        expect(parser.ekstrakNominalTotal(text), 9000);
+      },
+    );
+
+    test('does not use unrelated numbers without a total label', () {
+      expect(
+        parser.ekstrakNominalTotal(
+          'ID TRANSAKSI 261204123456\n'
+          'SUMBER DANA 109433651490\n'
+          'BIAYA GRATIS\n'
+          'PAN MERCHANT 9360091530363026332',
+        ),
+        isNull,
+      );
+    });
+
+    test('rejects ambiguous multiple explicit negative amounts', () {
+      expect(parser.ekstrakNominalTotal('-Rp9.000\n-Rp12.000'), isNull);
+    });
+
     test('parses OCR spaces around the thousands separator', () {
       expect(parser.ekstrakNominalTotal('TOTAL RP 339 . 900'), 339900);
       expect(parser.ekstrakNominalTotal('TOTAL RP 1.250 . 000'), 1250000);

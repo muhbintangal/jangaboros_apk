@@ -273,3 +273,20 @@ Fase ini hanya dikerjakan setelah Fase 0 sampai 7 selesai. Urutan tugas wajib di
   - Acuan: T-37 (bagian rev 2)
   - Selesai jika: README memuat paket baru, cara memberi izin kamera jika diperlukan, dan penjelasan singkat fitur scan struk. Nilai di `requirements_v2.md` dan `design_v2.md` sudah sesuai dengan kode.
   - Catatan hasil: README diperbarui dengan paket ML Kit dan image picker, izin kamera, cara penggunaan scan struk, privasi foto sementara, serta tautan ke dokumen revisi 2. Nilai minimum API dan paket pada spesifikasi sudah diselaraskan dengan implementasi.
+
+## Fase 9: Pemolesan visual
+
+- [x] **T-45 Terapkan bahasa visual dari referensi**
+  - Acuan: permintaan pengguna 2026-12-05, `design_v2.md` bagian 11
+  - Selesai jika: palet mint-teal, gaya kartu dan kontrol membulat, serta tema terang/gelap diterapkan terpusat tanpa mengubah tata letak atau logika layar.
+  - Catatan hasil: Tema mint-teal terpusat dengan gradien latar/kartu dan bayangan lembut diterapkan pada layar utama serta startup. `flutter analyze` bersih dan semua tes lulus.
+
+- [x] **T-46 Cegah pemulihan database terenkripsi tanpa kunci**
+  - Acuan: `requirements_v2.md` NF-03, bagian 3 dan 8; `design_v2.md` bagian 3
+  - Selesai jika: Android tidak mencadangkan atau memindahkan database/kunci lokal secara terpisah, dan APK berhasil dibangun.
+  - Catatan hasil: Backup cloud dan transfer perangkat dinonaktifkan melalui manifest serta aturan backup Android. `flutter analyze` bersih, 43 tes lulus, dan APK ARM64 release berhasil dibangun.
+
+- [?] **T-47 Baca nominal Rupiah eksplisit pada screenshot digital**
+  - Acuan: `requirements_v2.md` F-39 sampai F-42; `design_v2.md` bagian 9
+  - Selesai jika: tanpa kata kunci total, satu nominal pengeluaran dengan tanda minus dan `Rp` dapat dibaca; ID, tanggal, nomor kartu, atau beberapa nominal ambigu tidak menjadi hasil; nilai total berlabel tetap diprioritaskan.
+  - Catatan hasil: Parser menambahkan fallback generik nominal Rupiah negatif dan menolak kandidat ambigu. Ditambahkan tes parser, dokumentasi README/spesifikasi diperbarui, serta `flutter analyze` dan 46 tes lulus; menunggu uji pengguna pada screenshot e-wallet di HP.

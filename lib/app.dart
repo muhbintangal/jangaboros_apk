@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
-import 'core/app_spacing.dart';
+import 'core/app_theme.dart';
 import 'data/repositories/transaksi_repository.dart';
 import 'features/dashboard/dashboard_page.dart';
 import 'features/dashboard/dashboard_controller.dart';
@@ -26,79 +26,23 @@ class MyApp extends StatelessWidget {
     locale: const Locale('id'),
     supportedLocales: const [Locale('id')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    theme: _buildTheme(Brightness.light),
-    darkTheme: _buildTheme(Brightness.dark),
+    theme: AppTheme.light,
+    darkTheme: AppTheme.dark,
     themeMode: ThemeMode.system,
     builder: (context, child) {
       final media = MediaQuery.of(context);
-      return MediaQuery(
-        data: media.copyWith(
-          textScaler: media.textScaler.clamp(maxScaleFactor: 1.3),
+      return AppTheme.withPageBackground(
+        context,
+        MediaQuery(
+          data: media.copyWith(
+            textScaler: media.textScaler.clamp(maxScaleFactor: 1.3),
+          ),
+          child: child!,
         ),
-        child: child!,
       );
     },
     home: const HomeShell(),
   );
-
-  ThemeData _buildTheme(Brightness brightness) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF176B58),
-      brightness: brightness,
-    );
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: scheme,
-      scaffoldBackgroundColor: brightness == Brightness.light
-          ? const Color(0xFFF7F8F5)
-          : const Color(0xFF111613),
-      cardTheme: CardThemeData(
-        margin: const EdgeInsets.only(bottom: AppSpacing.cardGap),
-        elevation: 1,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.cornerRadius),
-        ),
-        surfaceTintColor: Colors.transparent,
-      ),
-      inputDecorationTheme: InputDecorationThemeData(
-        filled: true,
-        fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.28),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.fieldRadius),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.fieldRadius),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.fieldRadius),
-          borderSide: BorderSide(color: scheme.primary, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.fieldRadius),
-          borderSide: BorderSide(color: scheme.error),
-        ),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.fieldRadius),
-          ),
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.fieldRadius),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class HomeShell extends StatefulWidget {

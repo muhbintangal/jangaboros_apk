@@ -5,6 +5,7 @@ import '../../core/app_spacing.dart';
 import '../../core/currency_format.dart';
 import '../../features/statistik/statistik_page.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/gradient_card.dart';
 import '../../widgets/progress_budget.dart';
 import '../budget/budget_page.dart';
 import 'dashboard_controller.dart';
@@ -28,14 +29,19 @@ class DashboardPage extends StatelessWidget {
         ),
         children: [
           if (!controller.hasTransactionToday)
-            Card(
-              color: Theme.of(context).colorScheme.tertiaryContainer,
+            GradientCard(
+              gradient: LinearGradient(
+                colors: [
+                  Theme.of(context).colorScheme.tertiaryContainer,
+                  Theme.of(context).colorScheme.secondaryContainer,
+                ],
+              ),
               child: const ListTile(
                 leading: Icon(Icons.edit_note),
                 title: Text('Hari ini kamu belum mencatat transaksi.'),
               ),
             ),
-          Card(
+          GradientCard(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.cardPadding),
               child: Column(
@@ -65,7 +71,7 @@ class DashboardPage extends StatelessWidget {
               ),
             ),
           ),
-          Card(
+          GradientCard(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.cardPadding),
               child: Column(
@@ -110,7 +116,7 @@ class DashboardPage extends StatelessWidget {
               ),
             ),
           ),
-          Card(
+          GradientCard(
             child: ListTile(
               leading: const Icon(Icons.pie_chart_outline),
               title: const Text('Statistik pengeluaran'),
@@ -132,7 +138,7 @@ class DashboardPage extends StatelessWidget {
             const SizedBox(height: 120, child: EmptyState())
           else
             ...controller.recentTransactions.map(
-              (transaction) => Card(
+              (transaction) => GradientCard(
                 child: ListTile(
                   title: Text(
                     transaction.catatan?.isNotEmpty == true

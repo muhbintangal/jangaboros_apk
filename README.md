@@ -43,6 +43,8 @@ Fitur ini tersedia pada form jenis **Pengeluaran** melalui tombol **Scan Struk**
 
 OCR dijalankan oleh Google ML Kit secara lokal di perangkat. Foto hanya digunakan sementara, diproses untuk mencari nominal total, lalu dihapus. Foto tidak dikirim ke server, tidak disimpan ke database, dan tidak disimpan ke galeri. Hasil scan hanya mengisi kolom nominal setelah pengguna meninjau hasil; transaksi tetap tersimpan hanya saat tombol Simpan ditekan.
 
+Pada screenshot digital tanpa label total, aplikasi juga mencoba membaca satu nominal pengeluaran yang ditulis eksplisit dengan tanda minus dan `Rp` (contoh: `-Rp9.000`). Jika ada beberapa nominal seperti itu atau nominalnya ambigu, aplikasi meminta pengguna mengisi manual. Aturan ini generik dan tidak mengenali format khusus penyedia e-wallet.
+
 Versi paket terpasang tercatat di `pubspec.yaml` dan `pubspec.lock`. Minimum Android adalah API 24.
 
 ## Spesifikasi

@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'app.dart';
+import 'core/app_theme.dart';
 import 'data/database/app_database.dart';
 import 'data/repositories/alert_log_repository.dart';
 import 'data/repositories/budget_repository.dart';
@@ -93,10 +94,10 @@ class _AppBootstrapState extends State<AppBootstrap> {
         locale: const Locale('id'),
         supportedLocales: const [Locale('id')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF176B58)),
-          useMaterial3: true,
-        ),
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        builder: (context, child) =>
+            AppTheme.withPageBackground(context, child!),
         home: const Scaffold(
           body: Center(
             child: Padding(
@@ -146,18 +147,10 @@ class _AppBootstrapState extends State<AppBootstrap> {
       locale: const Locale('id'),
       supportedLocales: const [Locale('id')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF176B58)),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF176B58),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
+      builder: (context, child) => AppTheme.withPageBackground(context, child!),
       home: _loading
           ? const StartupSplash()
           : Scaffold(

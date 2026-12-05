@@ -5,6 +5,7 @@ import '../../core/app_spacing.dart';
 import '../../data/models/kategori.dart';
 import '../../data/repositories/kategori_repository.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/gradient_card.dart';
 import '../../widgets/kategori_chip.dart';
 import 'form_kategori_sheet.dart';
 import 'hapus_kategori_dialog.dart';
@@ -91,7 +92,7 @@ class _KategoriPageState extends State<KategoriPage> {
           child: Text(title, style: Theme.of(context).textTheme.titleLarge),
         ),
         ...categories.map(
-          (category) => Card(
+          (category) => GradientCard(
             child: ListTile(
               leading: KategoriChip(kategori: category),
               title: Text(category.nama),

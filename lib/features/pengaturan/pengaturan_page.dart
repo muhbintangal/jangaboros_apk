@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/app_spacing.dart';
 import '../../data/repositories/kategori_repository.dart';
+import '../../widgets/gradient_card.dart';
 import '../kategori/kategori_page.dart';
 
 class PengaturanPage extends StatelessWidget {
@@ -13,7 +14,7 @@ class PengaturanPage extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: AppSpacing.pagePadding,
     children: [
-      Card(
+      GradientCard(
         child: ListTile(
           leading: const Icon(Icons.notifications_active_outlined),
           title: const Text('Pengingat harian'),
@@ -22,7 +23,7 @@ class PengaturanPage extends StatelessWidget {
           ),
         ),
       ),
-      Card(
+      GradientCard(
         child: ListTile(
           leading: const Icon(Icons.notifications_outlined),
           title: const Text('Pengaturan notifikasi Android'),
@@ -33,7 +34,7 @@ class PengaturanPage extends StatelessWidget {
           onTap: openAppSettings,
         ),
       ),
-      Card(
+      GradientCard(
         child: ListTile(
           leading: const Icon(Icons.category_outlined),
           title: const Text('Kelola kategori'),
@@ -49,7 +50,7 @@ class PengaturanPage extends StatelessWidget {
           ),
         ),
       ),
-      const Card(
+      const GradientCard(
         child: ListTile(
           leading: Icon(Icons.info_outline),
           title: Text('Tentang JanganBoros'),
@@ -58,7 +59,7 @@ class PengaturanPage extends StatelessWidget {
           ),
         ),
       ),
-      const Card(
+      const GradientCard(
         child: Padding(
           padding: EdgeInsets.all(AppSpacing.cardPadding),
           child: Text(
